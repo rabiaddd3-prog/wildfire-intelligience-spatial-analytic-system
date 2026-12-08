@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>wildfire_db - Crow's Foot ERD (Squad 08)</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; margin: 24px; background: #fff; color: #111; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p  { margin: 0 0 12px; font-size: 13px; color: #444; }
+  .legend { font-size: 12px; color: #333; margin-top: 12px; }
+  @media print { .noprint { display: none; } }
+</style>
+</head>
+<body>
+<h1>Wildfire Intelligence &amp; Spatial Analytics System &mdash; physical ERD</h1>
+<p>Microsoft SQL Server &middot; database <code>wildfire_db</code> &middot; 8 tables (Lab 2 ERD + detection_type) &middot; 12 foreign keys &middot; BCNF &middot; Squad 08.
+Generated from the live database catalog by <code>scripts/export_erd.py</code>.</p>
+<pre class="mermaid">
+erDiagram
+    users {
+        bigint user_id PK
+        nvarchar(120) full_name
+        varchar(254) email UK
+        nvarchar(max) password_hash
+        varchar(10) role
+        bit is_active
+        datetime2(0) created_at
+    }
+    satellites {
+        smallint satellite_id PK
+        varchar(20) source_code UK
+        nvarchar(100) name
+    }
+    import_batches {
+        bigint batch_id PK
+        smallint satellite_id FK
+        bigint uploaded_by FK
+        nvarchar(255) filename
+        char(64) file_sha256 UK "filtered unique"
+        nvarchar(max) source_url
+        varchar(50) product_code
+        varchar(30) product_version
+        datetime2(0) coverage_start
+        datetime2(0) coverage_end
+        varchar(12) status
+        nvarchar(max) validation_report_path "NULL"
+        datetime2(0) created_at
+        datetime2(0) completed_at "NULL"
+    }
+    fire_detections {
+        bigint detection_id PK
+        bigint batch_id FK "UQ1"
+        int source_row_number
+        char(64) source_row_hash "UQ1"
+        datetime2(0) observed_at
+        geography location
+        char(1) confidence
+        decimal(12_4) frp_mw "NULL"
+        char(1) daynight
+        char(1) detection_type
+    }
+    monitoring_areas {
+        bigint area_id PK
+        bigint created_by FK
+        nvarchar(120) name
+        geography boundary
+        bit is_active
+        datetime2(0) created_at
+    }
+    analysis_runs {
+        bigint analysis_run_id PK
+        bigint batch_id FK
+        bigint area_id FK
+        bigint requested_by FK
+        datetime2(0) start_at
+        datetime2(0) end_at
+        varchar(20) confidence_filter
+        varchar(5) daynight_filter
+        varchar(30) query_version
+        varchar(12) status
+        datetime2(0) created_at
+        datetime2(0) finished_at "NULL"
+    }
+    review_cases {
+        bigint case_id PK
+        bigint analysis_run_id FK, UK
+        bigint opened_by FK
+        bigint assigned_to FK "NULL"
+        nvarchar(160) title
+        varchar(15) status
+        varchar(30) outcome "NULL"
+        nvarchar(max) closure_reason "NULL"
+        datetime2(0) created_at
+        datetime2(0) assigned_at "NULL"
+        datetime2(0) closed_at "NULL"
+    }
+    case_notes {
+        bigint note_id PK
+        bigint case_id FK
+        bigint author_id FK
+        nvarchar(max) note_text
+        datetime2(0) created_at
+    }
+    monitoring_areas ||--o{ analysis_runs : "area_id"
+    import_batches ||--o{ analysis_runs : "batch_id"
+    users ||--o{ analysis_runs : "requested_by"
+    users ||--o{ case_notes : "author_id"
+    review_cases ||--o{ case_notes : "case_id"
+    import_batches ||--o{ fire_detections : "batch_id"
+    satellites ||--o{ import_batches : "satellite_id"
+    users ||--o{ import_batches : "uploaded_by"
+    users ||--o{ monitoring_areas : "created_by"
+    analysis_runs ||--o| review_cases : "analysis_run_id"
+    users |o--o{ review_cases : "assigned_to"
+    users ||--o{ review_cases : "opened_by"
+</pre>
+<div class="legend">
+<b>Notation (Crow's Foot):</b> || exactly one &middot; |o zero or one &middot; o{ zero or many &middot; o| zero or one.
+PK primary key &middot; FK foreign key (ON DELETE NO ACTION ON UPDATE NO ACTION) &middot; UK unique.
+"NULL" marks the only nullable columns; every other column is NOT NULL.
+"filtered unique": unique index on <code>file_sha256</code> WHERE status IN ('PENDING','VALIDATING','COMPLETED') (BR-03).
+The Türkiye study boundary is the function <code>dbo.turkiye_boundary()</code>, not a table (as in Lab 2).
+Composite unique keys of <code>fire_detections</code>: UQ1 = (batch_id, source_row_hash).
+Types such as decimal(8_5) mean DECIMAL(8,5).
+</div>
+<p class="noprint"><button id="svg">Download SVG</button> <button id="png">Download PNG</button></p>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "neutral", htmlLabels: false, fontFamily: "Arial, Helvetica, sans-serif", er: { layoutDirection: "TB", minEntityWidth: 120 } });
+  await mermaid.run({ querySelector: "pre.mermaid" });
+  document.body.dataset.rendered = "yes";
+  const svg = () => document.querySelector("pre.mermaid svg");
+  const save = (url, name) => Object.assign(document.createElement("a"), { href: url, download: name }).click();
+  const svgText = () => new XMLSerializer().serializeToString(svg());
+  document.getElementById("svg").onclick = () =>
+    save(URL.createObjectURL(new Blob([svgText()], { type: "image/svg+xml" })), "wildfire_db_erd.svg");
+  document.getElementById("png").onclick = () => {
+    const box = svg().getBBox(), scale = 2, img = new Image();
+    img.onload = () => {
+      const c = Object.assign(document.createElement("canvas"), { width: (box.width + 40) * scale, height: (box.height + 40) * scale });
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height); save(c.toDataURL("image/png"), "wildfire_db_erd.png");
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText());
+  };
+</script>
+</body>
+</html>

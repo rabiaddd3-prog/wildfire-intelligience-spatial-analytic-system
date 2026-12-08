@@ -1,0 +1,46 @@
+{
+  "fire_archive_SV-C2_2024-07.csv": {
+    "coverage_end": "2024-08-01 00:00:00",
+    "coverage_start": "2024-07-01 00:00:00",
+    "month": "2024-07",
+    "rows": 3197,
+    "satellite": [
+      "SNPP"
+    ],
+    "sha256": "2e8845b3a4f12ef80e6b4b6a812d2829a816aa66bd891e534b8b0a6cca9b3710",
+    "source_file": "fire_archive_SV-C2_830181.csv"
+  },
+  "fire_archive_SV-C2_2024-08.csv": {
+    "coverage_end": "2024-09-01 00:00:00",
+    "coverage_start": "2024-08-01 00:00:00",
+    "month": "2024-08",
+    "rows": 7802,
+    "satellite": [
+      "SNPP"
+    ],
+    "sha256": "d8b60ac453558732187828814ab8599ee94cadf17cbad9b323fa96a4676a04e0",
+    "source_file": "fire_archive_SV-C2_830181.csv"
+  },
+  "fire_archive_SV-C2_2024-09.csv": {
+    "coverage_end": "2024-10-01 00:00:00",
+    "coverage_start": "2024-09-01 00:00:00",
+    "month": "2024-09",
+    "rows": 6355,
+    "satellite": [
+      "SNPP"
+    ],
+    "sha256": "7b62d3b1aed1f46153dd037f5e712b3de06cecbd235c84e172df82b205abc520",
+    "source_file": "fire_archive_SV-C2_830181.csv"
+  },
+  "fire_archive_SV-C2_2025-07.csv": {
+    "coverage_end": "2025-08-01 00:00:00",
+    "coverage_start": "2025-07-01 00:00:00",
+    "month": "2025-07",
+    "rows": 5469,
+    "satellite": [
+      "SNPP"
+    ],
+    "sha256": "fe020103a79310df30cc6592d0d125662037e27ddf27b56958401442272bd496",
+    "source_file": "fire_archive_SV-C2_830181.csv"
+  }
+}

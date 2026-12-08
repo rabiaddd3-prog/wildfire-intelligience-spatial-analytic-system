@@ -1,0 +1,4 @@
+streamlit>=1.39
+sqlalchemy>=2.0
+pyodbc>=5.1      # needs Microsoft ODBC Driver 18 for SQL Server
+pandas>=2.1

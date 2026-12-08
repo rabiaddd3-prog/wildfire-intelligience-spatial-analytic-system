@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1180" height="640" fill="#ffffff"/>
+  <text x="40" y="44" font-size="24" font-weight="bold" fill="#111">FireDetections — ERD'de değişecek tek tablo</text>
+  <text x="40" y="72" font-size="15" fill="#444">Solda Lab 2'de teslim ettiğimiz kutu, sağda SQL Server sürümü. Diğer tablolarda sadece veri tipleri değişiyor.</text>
+
+  <!-- ===== Left: Lab 2 ===== -->
+  <text x="40" y="112" font-size="16" font-weight="bold" fill="#555">Lab 2 (teslim edilen, PostgreSQL)</text>
+  <g transform="translate(40,124)">
+    <rect width="500" height="38" fill="#c9d7ee" stroke="#666"/>
+    <text x="250" y="25" font-size="16" text-anchor="middle" fill="#111">FireDetections</text>
+    <g font-size="14" fill="#222">
+      <rect y="38" width="500" height="360" fill="#fff" stroke="#666"/>
+      <line x1="60" y1="38" x2="60" y2="398" stroke="#999"/>
+      <line x1="270" y1="38" x2="270" y2="398" stroke="#999"/>
+      <text x="14" y="64">PK</text><text x="72" y="64">detection_id</text><text x="282" y="64">BIGINT</text>
+      <text x="8" y="104">FK,UQ¹</text><text x="72" y="104">batch_id</text><text x="282" y="104">BIGINT</text>
+      <text x="72" y="144">source_row_number</text><text x="282" y="144">INTEGER</text>
+      <text x="14" y="184">UQ¹</text><text x="72" y="184">source_row_hash</text><text x="282" y="184">CHAR(64)</text>
+      <text x="72" y="224">observed_at</text><text x="282" y="224">TIMESTAMPTZ</text>
+      <text x="72" y="264">location</text><text x="282" y="264">GEOMETRY(Point,4326)</text>
+      <text x="72" y="304">confidence</text><text x="282" y="304">CHAR(1)</text>
+      <text x="72" y="344">frp_mw</text><text x="282" y="344">NUMERIC(12,4)</text>
+      <text x="72" y="384">daynight</text><text x="282" y="384">CHAR(1)</text>
+    </g>
+  </g>
+
+  <!-- arrow -->
+  <g transform="translate(560,330)">
+    <line x1="0" y1="0" x2="50" y2="0" stroke="#333" stroke-width="3"/>
+    <polygon points="50,-9 66,0 50,9" fill="#333"/>
+  </g>
+
+  <!-- ===== Right: SQL Server ===== -->
+  <text x="640" y="112" font-size="16" font-weight="bold" fill="#555">Lab 3 (SQL Server)</text>
+  <g transform="translate(640,124)">
+    <rect width="500" height="38" fill="#c9d7ee" stroke="#666"/>
+    <text x="250" y="25" font-size="16" text-anchor="middle" fill="#111">FireDetections</text>
+    <rect y="38" width="500" height="400" fill="#fff" stroke="#666"/>
+    <!-- highlights: yellow = type changed, green = new row -->
+    <rect x="271" y="118" width="228" height="38" fill="#fff3b0"/>
+    <rect x="271" y="198" width="228" height="38" fill="#fff3b0"/>
+    <rect x="271" y="238" width="228" height="38" fill="#fff3b0"/>
+    <rect x="271" y="318" width="228" height="38" fill="#fff3b0"/>
+    <rect x="1" y="398" width="498" height="39" fill="#c8efc8"/>
+    <line x1="60" y1="38" x2="60" y2="438" stroke="#999"/>
+    <line x1="270" y1="38" x2="270" y2="438" stroke="#999"/>
+    <line x1="0" y1="398" x2="500" y2="398" stroke="#2e7d32" stroke-width="2"/>
+    <g font-size="14" fill="#222">
+      <text x="14" y="64">PK</text><text x="72" y="64">detection_id</text><text x="282" y="64">BIGINT</text>
+      <text x="8" y="104">FK,UQ¹</text><text x="72" y="104">batch_id</text><text x="282" y="104">BIGINT</text>
+      <text x="72" y="144">source_row_number</text><text x="282" y="144" font-weight="bold">INT</text>
+      <text x="14" y="184">UQ¹</text><text x="72" y="184">source_row_hash</text><text x="282" y="184">CHAR(64)</text>
+      <text x="72" y="224">observed_at</text><text x="282" y="224" font-weight="bold">DATETIME2</text>
+      <text x="72" y="264">location</text><text x="282" y="264" font-weight="bold">GEOGRAPHY</text>
+      <text x="72" y="304">confidence</text><text x="282" y="304">CHAR(1)</text>
+      <text x="72" y="344">frp_mw</text><text x="282" y="344" font-weight="bold">DECIMAL(12,4) NULL</text>
+      <text x="72" y="384">daynight</text><text x="282" y="384">CHAR(1)</text>
+      <text x="72" y="424" font-weight="bold" fill="#1b5e20">detection_type</text><text x="282" y="424" font-weight="bold" fill="#1b5e20">CHAR(1)</text>
+    </g>
+  </g>
+
+  <!-- legend -->
+  <g font-size="14" fill="#222" transform="translate(40,600)">
+    <rect width="22" height="16" y="-13" fill="#c8efc8" stroke="#2e7d32"/><text x="30">yeni satır (tek ekleme)</text>
+    <rect x="230" width="22" height="16" y="-13" fill="#fff3b0" stroke="#b59b00"/><text x="260">sadece tip değişti (SQL Server karşılığı)</text>
+    <text x="600">detection_type: 0 = bitki yangını, 1 = volkan, 2 = sabit kaynak (fabrika vb.), 3 = deniz</text>
+  </g>
+</svg>

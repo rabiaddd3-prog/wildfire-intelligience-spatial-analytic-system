@@ -1,0 +1,1 @@
+BR-05: coverage 2024-08-15..2024-09-01 overlaps COMPLETED batch 2; publication rolled back.

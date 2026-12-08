@@ -1,0 +1,112 @@
+Project wildfire_db {
+  database_type: 'SQLServer'
+  Note: 'Squad 08 - Wildfire Intelligence & Spatial Analytics System. Generated from the live database by scripts/export_erd.py.'
+}
+
+Table users {
+  user_id "bigint" [pk, not null]
+  full_name "nvarchar(120)" [not null]
+  email "varchar(254)" [unique, not null]
+  password_hash "nvarchar(max)" [not null]
+  role "varchar(10)" [not null]
+  is_active "bit" [not null]
+  created_at "datetime2(0)" [not null]
+}
+
+Table satellites {
+  satellite_id "smallint" [pk, not null]
+  source_code "varchar(20)" [unique, not null]
+  name "nvarchar(100)" [not null]
+}
+
+Table import_batches {
+  batch_id "bigint" [pk, not null]
+  satellite_id "smallint" [not null]
+  uploaded_by "bigint" [not null]
+  filename "nvarchar(255)" [not null]
+  file_sha256 "char(64)" [not null, note: 'unique where ([status] IN ("PENDING", "VALIDATING", "COMPLETED"))']
+  source_url "nvarchar(max)" [not null]
+  product_code "varchar(50)" [not null]
+  product_version "varchar(30)" [not null]
+  coverage_start "datetime2(0)" [not null]
+  coverage_end "datetime2(0)" [not null]
+  status "varchar(12)" [not null]
+  validation_report_path "nvarchar(max)" [null]
+  created_at "datetime2(0)" [not null]
+  completed_at "datetime2(0)" [null]
+}
+
+Table fire_detections {
+  detection_id "bigint" [pk, not null]
+  batch_id "bigint" [not null]
+  source_row_number "int" [not null]
+  source_row_hash "char(64)" [not null]
+  observed_at "datetime2(0)" [not null]
+  location "geography" [not null]
+  confidence "char(1)" [not null]
+  frp_mw "decimal(12,4)" [null]
+  daynight "char(1)" [not null]
+  detection_type "char(1)" [not null]
+  indexes {
+    (batch_id, source_row_hash) [unique, name: 'uq_fire_detections_hash']
+  }
+}
+
+Table monitoring_areas {
+  area_id "bigint" [pk, not null]
+  created_by "bigint" [not null]
+  name "nvarchar(120)" [not null]
+  boundary "geography" [not null]
+  is_active "bit" [not null]
+  created_at "datetime2(0)" [not null]
+}
+
+Table analysis_runs {
+  analysis_run_id "bigint" [pk, not null]
+  batch_id "bigint" [not null]
+  area_id "bigint" [not null]
+  requested_by "bigint" [not null]
+  start_at "datetime2(0)" [not null]
+  end_at "datetime2(0)" [not null]
+  confidence_filter "varchar(20)" [not null]
+  daynight_filter "varchar(5)" [not null]
+  query_version "varchar(30)" [not null]
+  status "varchar(12)" [not null]
+  created_at "datetime2(0)" [not null]
+  finished_at "datetime2(0)" [null]
+}
+
+Table review_cases {
+  case_id "bigint" [pk, not null]
+  analysis_run_id "bigint" [unique, not null]
+  opened_by "bigint" [not null]
+  assigned_to "bigint" [null]
+  title "nvarchar(160)" [not null]
+  status "varchar(15)" [not null]
+  outcome "varchar(30)" [null]
+  closure_reason "nvarchar(max)" [null]
+  created_at "datetime2(0)" [not null]
+  assigned_at "datetime2(0)" [null]
+  closed_at "datetime2(0)" [null]
+}
+
+Table case_notes {
+  note_id "bigint" [pk, not null]
+  case_id "bigint" [not null]
+  author_id "bigint" [not null]
+  note_text "nvarchar(max)" [not null]
+  created_at "datetime2(0)" [not null]
+}
+
+Ref fk_analysis_runs_area: analysis_runs.area_id > monitoring_areas.area_id [delete: no action, update: no action]
+Ref fk_analysis_runs_batch: analysis_runs.batch_id > import_batches.batch_id [delete: no action, update: no action]
+Ref fk_analysis_runs_requester: analysis_runs.requested_by > users.user_id [delete: no action, update: no action]
+Ref fk_case_notes_author: case_notes.author_id > users.user_id [delete: no action, update: no action]
+Ref fk_case_notes_case: case_notes.case_id > review_cases.case_id [delete: no action, update: no action]
+Ref fk_fire_detections_batch: fire_detections.batch_id > import_batches.batch_id [delete: no action, update: no action]
+Ref fk_import_batches_satellite: import_batches.satellite_id > satellites.satellite_id [delete: no action, update: no action]
+Ref fk_import_batches_uploader: import_batches.uploaded_by > users.user_id [delete: no action, update: no action]
+Ref fk_monitoring_areas_creator: monitoring_areas.created_by > users.user_id [delete: no action, update: no action]
+Ref fk_review_cases_run: review_cases.analysis_run_id - analysis_runs.analysis_run_id [delete: no action, update: no action]
+Ref fk_review_cases_assignee: review_cases.assigned_to > users.user_id [delete: no action, update: no action]
+Ref fk_review_cases_opener: review_cases.opened_by > users.user_id [delete: no action, update: no action]
