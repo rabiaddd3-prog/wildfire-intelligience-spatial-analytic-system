@@ -277,7 +277,7 @@ and turns it into a short message, without crashing the page:
 | 229 | "The application account is not allowed to do this." | — |
 | 500xx | the business-rule message itself, e.g. "BR-12: the case has already been claimed." | 7, 13 |
 
-**Screens** (light theme; demo accounts with test passwords)
+**Screens** (dark "ember" theme from `app/theme.py`; demo accounts with test passwords)
 
 {{screens}}
 

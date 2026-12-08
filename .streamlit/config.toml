@@ -1,0 +1,13 @@
+# Dark "ember" theme for the Streamlit app (styling only; see app/theme.py)
+[theme]
+base = "dark"
+primaryColor = "#ff6a1a"
+backgroundColor = "#120c0a"
+secondaryBackgroundColor = "#241713"
+textColor = "#f6e8e0"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"   # hides the Deploy button

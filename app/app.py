@@ -8,12 +8,16 @@ rules and either saves the change or returns an error that we show on screen.
 """
 from __future__ import annotations
 
+import altair as alt
+import pydeck as pdk
 import streamlit as st
 
 import db
 import firms_import
+import theme
 
 st.set_page_config(page_title="Wildfire Intelligence — Squad 08", page_icon="🔥", layout="wide")
+theme.apply()  # colours, flame logo, banners (presentation only)
 
 
 # ----------------------------------------------------------------------
@@ -60,9 +64,9 @@ def pick(label: str, frame, id_col: str, text_col: str, key: str | None = None):
 # ----------------------------------------------------------------------
 
 if "user" not in st.session_state:
-    st.title("🔥 Wildfire Intelligence & Spatial Analytics System")
-    st.caption("Squad 08 · NASA FIRMS satellite fire detections for Türkiye · live SQL Server database")
-    with st.form("login"):
+    theme.hero()
+    _, middle, _ = st.columns([1, 1.3, 1])
+    with middle, st.form("login"):
         email = st.text_input("E-mail", "elif.karaca@wildfire-demo.test")
         password = st.text_input("Password", type="password")
         if st.form_submit_button("Sign in"):
@@ -87,15 +91,16 @@ PAGES = {
     "6. Users": "Accounts and roles; personal data is masked for non-admins (KVKK).",
     "7. Satellites": "Small lookup table, used to show duplicate (2627) and delete (547) errors.",
 }
+ICONS = {"1. Dashboard": "📊", "2. Import data": "🛰️", "3. Areas": "🗺️", "4. Analyses": "🔥",
+         "5. Review cases": "🧑‍🚒", "6. Users": "👥", "7. Satellites": "📡"}
 with st.sidebar:
-    st.markdown(f"**{user['full_name']}**  \nrole: `{user['role']}`")
-    page = st.radio("Page", list(PAGES))
+    theme.sidebar_header(user["full_name"], user["role"])
+    page = st.radio("Page", list(PAGES), format_func=lambda p: f"{ICONS[p]}  {p}")
     if st.button("Sign out"):
         del st.session_state.user
         st.rerun()
 
-st.header(page.split(". ", 1)[1])
-st.caption(PAGES[page])
+theme.banner(ICONS[page], page.split(". ", 1)[1], PAGES[page])
 if "flash" in st.session_state:
     st.success(st.session_state.pop("flash"))
 
@@ -110,18 +115,50 @@ if page == "1. Dashboard":
                (SELECT COUNT(*) FROM dbo.fire_detections WHERE detection_type = '2') AS static_sources,
                (SELECT COUNT(*) FROM dbo.analysis_runs WHERE status = 'COMPLETED')  AS analyses,
                (SELECT COUNT(*) FROM dbo.review_cases WHERE status <> 'CLOSED')     AS open_cases""")
-    c = st.columns(4)
-    c[0].metric("Fire detections", f"{k['detections']:,}")
-    c[1].metric("Not a fire (factories etc.)", f"{k['static_sources']:,}",
-                f"{100 * k['static_sources'] / max(k['detections'], 1):.1f} % of all", delta_color="off")
-    c[2].metric("Analyses", k["analyses"])
-    c[3].metric("Open review cases", k["open_cases"])
+    share = 100 * k["static_sources"] / max(k["detections"], 1)
+    theme.kpis([
+        ("🔥", "Fire detections", f"{k['detections']:,}", "NASA FIRMS · Jul–Aug 2024", theme.FIRE),
+        ("🏭", "Not a fire (factories etc.)", f"{k['static_sources']:,}", f"{share:.1f} % of all detections", theme.ASH),
+        ("📈", "Analyses", str(k["analyses"]), "completed", theme.GLOW),
+        ("🧑‍🚒", "Open review cases", str(k["open_cases"]), "waiting for an analyst", theme.EMBER),
+    ])
 
-    st.subheader("Detections per day")
-    st.line_chart(db.df("SELECT observed_date, SUM(detection_count) AS detections FROM v_daily_detections "
-                        "GROUP BY observed_date ORDER BY observed_date"), x="observed_date", y="detections")
+    # Map of every detection in a published file; colour = NASA detection type, size = fire power (FRP)
+    st.subheader("🗺️ Fire map of Türkiye")
+    pts = db.df("""
+        SELECT d.location.Lat AS lat, d.location.Long AS lon, d.detection_type, d.frp_mw,
+               CONVERT(VARCHAR(16), d.observed_at, 120) AS observed_at
+          FROM fire_detections d JOIN import_batches b ON b.batch_id = d.batch_id
+         WHERE b.status = 'COMPLETED'""")
+    if not pts.empty:
+        pts = pts.astype({"lat": float, "lon": float, "frp_mw": float})
+        pts["color"] = pts["detection_type"].map(theme.TYPE_COLORS)
+        pts["kind"] = pts["detection_type"].map(theme.TYPE_NAMES)
+        pts["radius"] = 2200 + pts["frp_mw"].clip(upper=200) * 60
+        pts = pts.sort_values("detection_type", key=lambda t: t == "2")  # draw grey static sources on top
+        theme.legend()
+        st.pydeck_chart(pdk.Deck(
+            layers=[pdk.Layer("ScatterplotLayer", pts, get_position=["lon", "lat"], get_fill_color="color",
+                              get_radius="radius", opacity=0.75, pickable=True)],
+            initial_view_state=pdk.ViewState(latitude=39.0, longitude=35.2, zoom=4.7),
+            tooltip={"text": "{kind}\n{observed_at}\nFRP {frp_mw} MW"}), height=430)
 
-    st.subheader("Imported files")
+    # Daily counts from the view, split into real vegetation fires and everything else
+    st.subheader("📅 Detections per day")
+    daily = db.df("SELECT observed_date, SUM(vegetation_count) AS vegetation, "
+                  "SUM(detection_count - vegetation_count) AS other FROM v_daily_detections "
+                  "GROUP BY observed_date ORDER BY observed_date")
+    long = daily.melt("observed_date", var_name="kind", value_name="detections")
+    long["kind"] = long["kind"].map({"vegetation": "Vegetation fire", "other": "Other / not a fire"})
+    st.altair_chart(alt.Chart(long).mark_area(opacity=0.85).encode(
+        x=alt.X("observed_date:T", title=None),
+        y=alt.Y("detections:Q", stack=True, title="detections"),
+        color=alt.Color("kind:N", title=None, legend=alt.Legend(orient="top"),
+                        scale=alt.Scale(domain=["Vegetation fire", "Other / not a fire"],
+                                        range=[theme.FIRE, theme.ASH])),
+    ).properties(height=260), use_container_width=True)
+
+    st.subheader("🛰️ Imported files")
     st.dataframe(db.df("SELECT batch_id, filename, status, detection_count, vegetation_count, "
                        "static_source_count, avg_frp_mw FROM v_batch_statistics"), hide_index=True)
 
@@ -256,7 +293,8 @@ elif page == "4. Analyses":
                AND (r.daynight_filter = 'ALL' OR d.daynight = r.daynight_filter)""", r=int(rid))
         st.caption(f"{len(pts)} detections inside the area.")
         if not pts.empty:
-            st.map(pts.astype({"latitude": float, "longitude": float}), latitude="latitude", longitude="longitude")
+            st.map(pts.astype({"latitude": float, "longitude": float}), latitude="latitude", longitude="longitude",
+                   color=theme.FIRE, size=600)
 
 
 # ----------------------------------------------------------------------

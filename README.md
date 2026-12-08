@@ -70,6 +70,9 @@ pip install -r requirements.txt
 streamlit run app/app.py
 ```
 
+Run it from the repository folder so Streamlit picks up the dark "ember" theme in
+`.streamlit/config.toml` (the styling itself is in `app/theme.py`).
+
 The app opens at http://localhost:8501. By default it connects to `localhost` with Windows
 authentication and then runs `EXECUTE AS USER = 'wildfire_app'`, so every screen works with the
 restricted permissions from `00_app_user.sql`. To use another server, set the connection URL
