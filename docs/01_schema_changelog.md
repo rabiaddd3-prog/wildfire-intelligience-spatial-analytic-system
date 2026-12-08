@@ -15,7 +15,7 @@ Every item names the object in `sql/01_schema_ddl.sql` that now implements the f
 | A-3 | `frp_mw` was nullable in one lab and not in the other | NULL allowed | Listed as NOT NULL; `CHECK (frp_mw >= 0)` | ✅ NULL allowed, `CHECK (frp_mw IS NULL OR frp_mw >= 0)` (`ck_fire_detections_frp`) | BR-06 says that FRP may be missing but can never be negative. The Lab 2 version would reject valid source rows. |
 | A-4 | Review state consistency was only partly enforced | Full state table (section 4.2) | Only `(status='OPEN') = (assigned_to IS NULL)` plus two partial checks | ✅ One `ck_review_cases_state` CHECK covers OPEN, IN_REVIEW, and CLOSED for all six dependent columns | Under the Lab 2 checks, an OPEN case could still have an outcome or a closure reason. |
 | A-5 | `Users.created_at` appeared in only one lab | Missing from the data dictionary | Present in the ERD | ✅ Present (`users.created_at`) | The ERD and the dictionary now match. |
-| A-6 | Squad roles were swapped between the labs | Rabia BO, Esra AID | Esra BO, Rabia AID | ⏳ The team must say which roles hold for Lab 3 | The final report and the 4 reflections must use one role list. |
+| A-6 | Squad roles were swapped between the labs | Rabia BO, Esra AID | Esra BO, Rabia AID | ✅ Lab 3 uses the Lab 1 roles: Rabia BO, Esra AID | The final report, README and the 4 reflections use this one role list. |
 
 ## B. Gaps that only showed up when we built the live database
 

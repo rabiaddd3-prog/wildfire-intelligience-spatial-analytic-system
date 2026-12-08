@@ -9,9 +9,9 @@
 
 | Member | Lab 3 role |
 |---|---|
-| Rabia DEMİR | <span class="todo">BO or AID — to be confirmed</span> |
+| Rabia DEMİR | Business Owner (BO) |
 | Bade KAYA | Database Designer (DD) |
-| Esra POLAT | <span class="todo">BO or AID — to be confirmed</span> |
+| Esra POLAT | AI Developer (AID) |
 | Kübra Nur TÜRDÜ | Client &amp; Endpoint Developer (CED) |
 
 <p class="meta">Instructor: Prof. Mohammed Mohammed KHALIL · Lab supervisor: Res. Asst. Seyda YONCACI<br>
@@ -371,7 +371,7 @@ strength of the design. Individual views follow in section 13.
 role's perspective: one AI point they agree with, one they disagree with and why, and what they
 would change. These paragraphs are intentionally left for the members to write.</div>
 
-**Rabia DEMİR — <span class="todo">role to be confirmed</span>**
+**Rabia DEMİR — Business Owner (BO), business and traceability perspective**
 
 <p class="todo-para">[Reflection to be written by Rabia DEMİR.]</p>
 
@@ -379,7 +379,7 @@ would change. These paragraphs are intentionally left for the members to write.<
 
 <p class="todo-para">[Reflection to be written by Bade KAYA.]</p>
 
-**Esra POLAT — <span class="todo">role to be confirmed</span>**
+**Esra POLAT — AI Developer (AID), analytics perspective**
 
 <p class="todo-para">[Reflection to be written by Esra POLAT.]</p>
 
