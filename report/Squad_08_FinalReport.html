@@ -1,0 +1,1852 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Squad 08 Final Report</title><style>
+@page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+body { font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.15; color: #111; }
+h1 { font-size: 18pt; color: #8c1c13; border-bottom: 2px solid #8c1c13; padding-bottom: 3px;
+     break-before: page; margin-top: 0; }
+h2 { font-size: 13.5pt; color: #8c1c13; margin: 16px 0 6px; break-after: avoid; }
+h3 { font-size: 12pt; margin: 12px 0 4px; break-after: avoid; }
+h4 { font-size: 11pt; margin: 10px 0 4px; break-after: avoid; }
+p { margin: 5px 0; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.5pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #bdbdbd; padding: 3px 5px; text-align: left; vertical-align: top; }
+th { background: #f3e6e4; }
+table.small { font-size: 8pt; }
+table.narrow { width: auto; min-width: 50%; }
+code { font-family: Consolas, monospace; font-size: 9pt; }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: 6px 8px; font-size: 7.6pt; line-height: 1.2;
+      white-space: pre-wrap; word-break: break-word; }
+pre code { font-size: 7.6pt; }
+pre.log, pre.log code { font-size: 8.5pt; background: #111; color: #e6e6e6; }
+blockquote { margin: 8px 0; padding: 4px 10px; border-left: 4px solid #c98a2c; background: #fdf6ea; }
+figure { margin: 10px 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #ccc; }
+figure.screen img { max-width: 165mm; max-height: 112mm; }
+figure.erd { break-before: page; }
+figure.erd img { max-height: 232mm; }
+figcaption { font-size: 9pt; color: #444; margin-top: 3px; }
+.cover { text-align: center; }
+.cover table { width: 70%; margin: 10px auto; font-size: 11pt; }
+.ghlink { text-align: left; font-size: 11pt; background: #eef4ff; border: 1px solid #9db7e8; padding: 6px 8px; }
+.uni { margin-top: 26px; color: #444; }
+h1.title { border: none; break-before: avoid; font-size: 24pt; margin-top: 26px; color: #8c1c13; }
+.subtitle { font-size: 13pt; color: #333; margin-bottom: 16px; }
+.meta { color: #333; margin-top: 10px; }
+.glance { text-align: left; margin-top: 22px; border: 1px solid #ddd; padding: 8px 12px; background: #fafafa; }
+table.glance-t { width: 100%; }
+table.glance-t thead { display: none; }
+table.glance-t td { border: none; border-bottom: 1px solid #eee; }
+table.glance-t td:first-child { font-weight: bold; color: #8c1c13; width: 22%; text-align: right; }
+.toc { break-before: page; }
+.toc h2 { font-size: 16pt; }
+.todo { background: #fff3a8; padding: 0 3px; }
+.todo-box { background: #fff8cc; border: 1px dashed #c9a400; padding: 6px 10px; margin: 8px 0; }
+.todo-para { background: #fffbe0; border: 1px dashed #d8c060; padding: 22px 10px; color: #7a6a00; }
+.question, .tech, .result { margin: 3px 0; }
+.result { font-size: 9pt; color: #444; }
+ul.sources { font-size: 8.5pt; margin: 2px 0; padding-left: 18px; } ul.sources li { margin: 0; }
+.viewname { margin-top: 10px; }
+</style></head><body><div class="cover">
+<p class="ghlink"><b>GitHub repository:</b> <a href="https://github.com/rabiaddd3-prog/wildfire-intelligience-spatial-analytic-system">https://github.com/rabiaddd3-prog/wildfire-intelligience-spatial-analytic-system</a></p>
+<p class="uni">Haliç University · Department of Computer Engineering<br>Database Systems I — Fall 2026 · Lab 3 Final Project</p>
+<h1 class="title">Wildfire Intelligence &amp; Spatial Analytics System</h1>
+<p class="subtitle">End-to-end RDBMS implementation on Microsoft SQL Server · Squad 08</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Lab 3 role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rabia DEMİR</td>
+<td><span class="todo">BO or AID — to be confirmed</span></td>
+</tr>
+<tr>
+<td>Bade KAYA</td>
+<td>Database Designer (DD)</td>
+</tr>
+<tr>
+<td>Esra POLAT</td>
+<td><span class="todo">BO or AID — to be confirmed</span></td>
+</tr>
+<tr>
+<td>Kübra Nur TÜRDÜ</td>
+<td>Client &amp; Endpoint Developer (CED)</td>
+</tr>
+</tbody>
+</table>
+<p class="meta">Instructor: Prof. Mohammed Mohammed KHALIL · Lab supervisor: Res. Asst. Seyda YONCACI<br>
+Submission: 14 December 2026 · Live defense: 14 December 2026</p>
+<div class="glance">
+<p><strong>The system at a glance.</strong> Real NASA FIRMS VIIRS satellite detections for Türkiye are imported
+with full provenance (SHA-256, product, version, coverage), analysed inside user-drawn
+monitoring areas, and reviewed by analysts with exclusive, locked ownership. Every business
+rule (BR-01 … BR-18) is enforced <strong>inside SQL Server</strong> by constraints, triggers and stored
+procedures, so the rules hold even for a direct SQL client.</p>
+<table class="glance-t">
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10,999</td>
+<td>real NASA FIRMS detections</td>
+</tr>
+<tr>
+<td>8</td>
+<td>tables (Lab 2 ERD + one column)</td>
+</tr>
+<tr>
+<td>67</td>
+<td>constraints and triggers enforcing BR-01 … BR-18</td>
+</tr>
+<tr>
+<td>39 / 39</td>
+<td>automated rule tests passing</td>
+</tr>
+<tr>
+<td>8</td>
+<td>analytics queries (CTE, window functions, recursive CTE, ROLLUP)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>application screens with full CRUD</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="toc">
+<h2>Contents</h2>
+<ol>
+<li>Competitive differentiation and problem–solution fit</li>
+<li>Schema evolution log (Lab 1 → Lab 2 → Lab 3)</li>
+<li>Final physical Crow's Foot ERD</li>
+<li>Normalization proofs (1NF → BCNF)</li>
+<li>Steve Conger views: totals computed, never stored</li>
+<li>Executable scripts: DDL, seed data and rule tests</li>
+<li>Advanced analytics queries</li>
+<li>Concurrency and race-condition control</li>
+<li>Traceability matrix (BR-01 … BR-18)</li>
+<li>Legal compliance: KVKK masking and gapless numbering</li>
+<li>Interactive application: CRUD, error handling, dashboard</li>
+<li>AI final system audit</li>
+<li>Individual member reflections</li>
+<li>References</li>
+</ol>
+<p><strong>A note on the DBMS.</strong> The Lab 3 specification names MySQL; the instructor asked our squad to
+use <strong>Microsoft SQL Server</strong>. Every MySQL concept in the rubric has a direct SQL Server
+counterpart, used throughout this report:</p>
+<table>
+<thead>
+<tr>
+<th>Rubric (MySQL)</th>
+<th>This project (SQL Server)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MySQL Workbench</td>
+<td>SQL Server Management Studio (SSMS) / <code>sqlcmd</code></td>
+</tr>
+<tr>
+<td><code>utf8mb4</code></td>
+<td><code>NVARCHAR</code> for Turkish text; database collation <code>Latin1_General_100_CI_AS_SC</code></td>
+</tr>
+<tr>
+<td>Error 1062 (duplicate)</td>
+<td>Errors <strong>2627</strong> (unique constraint) and <strong>2601</strong> (unique index)</td>
+</tr>
+<tr>
+<td>Errors 1451 / 1452 (FK)</td>
+<td>Error <strong>547</strong> (REFERENCE / FOREIGN KEY / CHECK constraint)</td>
+</tr>
+<tr>
+<td><code>SELECT … FOR UPDATE</code> in InnoDB</td>
+<td><code>SELECT … WITH (UPDLOCK, HOLDLOCK, ROWLOCK)</code> inside a transaction</td>
+</tr>
+<tr>
+<td><code>ON DELETE RESTRICT</code></td>
+<td><code>ON DELETE NO ACTION</code> (checked immediately; same behaviour)</td>
+</tr>
+<tr>
+<td><code>SIGNAL SQLSTATE '45000'</code></td>
+<td><code>THROW 500xx</code> — business rule BR-xx raises error 500xx</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1>1. Competitive differentiation and problem–solution fit</h1>
+<h2>1. The problem, measured on our own data</h2>
+<p>The NASA FIRMS download for Türkiye used in this project, <code>DL_FIRE_SV-C2_830181</code>, contains
+87,598 VIIRS detections from 23 Oct 2023 to 23 Oct 2025. Inspecting it showed three facts
+that any team analysing these files with spreadsheets or one-off scripts runs into.</p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Number</th>
+<th>Consequence for a team without a controlled database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Detections flagged by FIRMS as <strong>static land sources</strong> (type 2, e.g. industrial plants)</td>
+<td><strong>23,214 of 87,598 (26.5 %)</strong>; 2,439 of 10,999 (22.2 %) in Jul–Aug 2024</td>
+<td>Any count of "fire activity" that ignores the <code>type</code> column overstates it by about a quarter. In the İzmir area, 42 of 183 August detections (23 %) are static.</td>
+</tr>
+<tr>
+<td><strong>Offshore</strong> detections (type 3)</td>
+<td>530 (0.6 %)</td>
+<td>Points at sea are mixed in with land fire statistics.</td>
+</tr>
+<tr>
+<td><strong>Highly concentrated events</strong></td>
+<td>Aydın–Muğla: 122 of 279 August detections on one day (16 Aug). Çanakkale: 60 of 62 on 15 Aug.</td>
+<td>One file uploaded twice, or two overlapping exports, would double exactly these peaks, and the inflated numbers would end up in reports.</td>
+</tr>
+</tbody>
+</table>
+<p>The coordination problem from Lab 1 is real and measurable. To trust a number, an analyst must
+know which file it came from, which filters were applied, whether static sources were
+excluded, and who reviewed it.</p>
+<h2>2. What existing tools do, and what they leave open</h2>
+<p>The comparison uses only publicly documented capabilities. We do not claim to know the internal
+design of these products.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>FIRMS web map / CSV + spreadsheet (what a small team uses today)</th>
+<th>OroraTech Wildfire Solution [1]</th>
+<th>Esri ArcGIS for wildland fire [2]</th>
+<th><strong>Our system</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access to satellite hotspots</td>
+<td>✅ Download and map</td>
+<td>✅ Own and partner constellations, alerts</td>
+<td>✅ Feeds and maps</td>
+<td>✅ Validated CSV import</td>
+</tr>
+<tr>
+<td>Provenance of each number (file hash, product, version, coverage)</td>
+<td>❌ Lost once the CSV is opened in Excel</td>
+<td>Not publicly documented</td>
+<td>Not publicly documented</td>
+<td>✅ <code>import_batches</code>: SHA-256, product, version, coverage, uploader</td>
+</tr>
+<tr>
+<td>Duplicate-file and overlapping-import protection</td>
+<td>❌ None</td>
+<td>Not publicly documented</td>
+<td>Not publicly documented</td>
+<td>✅ BR-03 (filtered unique index on the hash → <strong>2601</strong>), BR-05 (overlap trigger)</td>
+</tr>
+<tr>
+<td>Reproducible analysis definition</td>
+<td>❌ Filters live in someone's head or notebook</td>
+<td>Saved views / areas</td>
+<td>Saved maps / layers</td>
+<td>✅ <code>analysis_runs</code>: parameters frozen by BR-09, totals recomputed by views</td>
+</tr>
+<tr>
+<td>Static-source and offshore separation</td>
+<td>Manual, if the analyst knows the <code>type</code> column</td>
+<td>Product-specific</td>
+<td>Depends on layer setup</td>
+<td>✅ <code>detection_type</code> stored; views report vegetation and static counts separately</td>
+</tr>
+<tr>
+<td>Collaborative review with exclusive ownership</td>
+<td>❌ E-mail / chat</td>
+<td>Incident workflow (commercial)</td>
+<td>Collaboration tools (commercial)</td>
+<td>✅ <code>review_cases</code> + <code>sp_claim_review_case</code> (<code>UPDLOCK</code> row lock)</td>
+</tr>
+<tr>
+<td>Append-only, attributable notes</td>
+<td>❌ Editable documents</td>
+<td>Not publicly documented</td>
+<td>Not publicly documented</td>
+<td>✅ <code>case_notes</code>, update and delete blocked (BR-14)</td>
+</tr>
+<tr>
+<td>Legal document numbering</td>
+<td>❌</td>
+<td>Not publicly documented</td>
+<td>Not publicly documented</td>
+<td>✅ Gapless <code>RC-000001…</code> (BR-17)</td>
+</tr>
+<tr>
+<td>KVKK masking and erasure</td>
+<td>❌ Names in shared files</td>
+<td>GDPR as a company policy</td>
+<td>Enterprise policy</td>
+<td>✅ <code>v_users_masked</code>, <code>sp_anonymize_user</code> (BR-18)</td>
+</tr>
+<tr>
+<td>Cost and infrastructure</td>
+<td>Free, but manual</td>
+<td>Commercial subscription</td>
+<td>Commercial license</td>
+<td>One SQL Server instance (the free Express or Developer edition is enough) and an open-source Python client</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where we are deliberately weaker.</strong> There is no real-time alerting, no fire-spread prediction
+and no burned-area mapping. The commercial platforms are built for live operations, and we
+rejected those features in the Lab 1 feasibility sieve. We are not trying to compete with them.
+We fill the gap between "free but untraceable" spreadsheets and "powerful but expensive"
+operational platforms, serving research, audit and post-season analysis teams.</p>
+<h2>3. Problem → database mechanism → evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Operational bottleneck or risk</th>
+<th>How the schema solves it</th>
+<th>Evidence we can show live</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Double counting</strong> from re-uploaded or renamed files</td>
+<td>A unique index on <code>file_sha256</code> compares content, not file names</td>
+<td>Upload <code>fire_archive_SV-C2_2024-08.csv</code> under a new name → error 2601, no new batch</td>
+</tr>
+<tr>
+<td><strong>Overlapping exports</strong> inflating a period</td>
+<td>BR-05 trigger with a lock on the satellite row</td>
+<td>Seed batch 3 FAILED with a BR-05 overlap report</td>
+</tr>
+<tr>
+<td><strong>Industrial heat counted as wildfire</strong></td>
+<td><code>detection_type</code> column; per-type counts in the views</td>
+<td><code>v_batch_statistics</code>: batch 2 has 7,802 detections, of which only the type 0 ones are vegetation</td>
+</tr>
+<tr>
+<td><strong>"Which filters gave this number?"</strong></td>
+<td>Frozen parameters (BR-09) and totals computed from them (BR-16)</td>
+<td>Run 9 (İzmir, HIGH, 10–20 Aug) always returns the same count</td>
+</tr>
+<tr>
+<td><strong>Two analysts working the same case</strong></td>
+<td>Row lock in <code>sp_claim_review_case</code></td>
+<td>Two SSMS query windows claim case 8 → one succeeds, one gets error 50012 (BR-12)</td>
+</tr>
+<tr>
+<td><strong>Edited or deleted evidence</strong></td>
+<td>Read-only detections and append-only notes (BR-04, BR-14)</td>
+<td><code>DELETE FROM case_notes …</code> → BR-14 error</td>
+</tr>
+<tr>
+<td><strong>Personal data exposure (KVKK)</strong></td>
+<td>Masked view for non-admins; anonymization that keeps history</td>
+<td><code>SELECT * FROM v_users_masked</code></td>
+</tr>
+</tbody>
+</table>
+<h2>4. Operational value</h2>
+<p>These are estimates for a small analysis team. The assumptions are listed so the numbers can be
+challenged.</p>
+<table>
+<thead>
+<tr>
+<th>Activity</th>
+<th>Spreadsheet workflow (assumed)</th>
+<th>Our system</th>
+<th>Saving per occurrence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Checking whether a newly downloaded file was already imported</td>
+<td>10–20 min of comparing dates and row counts by hand</td>
+<td>Instant: the hash check at upload</td>
+<td>~15 min</td>
+</tr>
+<tr>
+<td>Re-creating a colleague's number for a report</td>
+<td>30–60 min: find the file, guess the filters</td>
+<td>Open the run; its parameters and totals are stored and recomputed</td>
+<td>~45 min</td>
+</tr>
+<tr>
+<td>Excluding static sources before reporting</td>
+<td>Often skipped, which leaves the totals ~22–27 % too high</td>
+<td>Built into the views</td>
+<td>Fewer wrong figures in reports</td>
+</tr>
+<tr>
+<td>Assigning a case without conflicts</td>
+<td>Chat messages; risk of two people doing the same work</td>
+<td>One click, guaranteed exclusive</td>
+<td>Duplicate work avoided</td>
+</tr>
+</tbody>
+</table>
+<p>The largest value is <strong>trust</strong>. A number in a report can always be traced back to a file hash,
+a frozen set of parameters and a named reviewer.</p>
+<h4>Sources</h4>
+<ul class="sources">
+<li>[1] OroraTech — Wildfire Solution: https://ororatech.com/all-products/wildfire-solution</li>
+<li>[2] Esri — Wildland Fire Response: https://www.esri.com/en-us/industries/wildland-fire/strategies/response</li>
+<li>[3] NASA FIRMS — VIIRS attributes (<code>type</code>: 0 presumed vegetation fire, 1 active volcano, 2 other static land source, 3 offshore): https://firms.modaps.eosdis.nasa.gov/content/descriptions/FIRMS_VIIRS_Firehotspots.html</li>
+</ul>
+<h1>2. Schema evolution log (Lab 1 → Lab 2 → Lab 3)</h1>
+<p>This log lists every design flaw, inconsistency, and gap we found while turning the
+Lab 1 proposal and the Lab 2 ERD into a live database. It also says how we fixed each one.
+Every item names the object in <code>sql/01_schema_ddl.sql</code> that now implements the fix.</p>
+<p><strong>Status legend:</strong> ✅ fixed in the final schema · ⏳ waiting for an instructor or team decision</p>
+<h2>A. Inconsistencies between Lab 1 and Lab 2</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Problem found</th>
+<th>Lab 1</th>
+<th>Lab 2</th>
+<th>Final decision (Lab 3)</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A-1</td>
+<td>The allowed values for <code>ReviewCases.outcome</code> contradicted each other</td>
+<td><code>NO_FURTHER_ACTION</code>, <code>FOLLOW_UP_REQUIRED</code></td>
+<td><code>CONFIRMED</code>, <code>FALSE_ALARM</code>, <code>INCONCLUSIVE</code></td>
+<td>✅ <code>NO_FURTHER_ACTION</code>, <code>FOLLOW_UP_REQUIRED</code> (<code>ck_review_cases_outcome</code>)</td>
+<td>A satellite detection is evidence of a heat source, not proof of a wildfire. Under BR-14, a review cannot "confirm" a wildfire, so the Lab 2 value <code>CONFIRMED</code> broke our own rule.</td>
+</tr>
+<tr>
+<td>A-2</td>
+<td><code>confidence_filter</code> had different value names</td>
+<td><code>HIGH</code></td>
+<td><code>HIGH_ONLY</code></td>
+<td>✅ <code>ALL</code>, <code>NOMINAL_HIGH</code>, <code>HIGH</code> (<code>ck_analysis_runs_confidence</code>)</td>
+<td>The value set now has one consistent naming pattern.</td>
+</tr>
+<tr>
+<td>A-3</td>
+<td><code>frp_mw</code> was nullable in one lab and not in the other</td>
+<td>NULL allowed</td>
+<td>Listed as NOT NULL; <code>CHECK (frp_mw &gt;= 0)</code></td>
+<td>✅ NULL allowed, <code>CHECK (frp_mw IS NULL OR frp_mw &gt;= 0)</code> (<code>ck_fire_detections_frp</code>)</td>
+<td>BR-06 says that FRP may be missing but can never be negative. The Lab 2 version would reject valid source rows.</td>
+</tr>
+<tr>
+<td>A-4</td>
+<td>Review state consistency was only partly enforced</td>
+<td>Full state table (section 4.2)</td>
+<td>Only <code>(status='OPEN') = (assigned_to IS NULL)</code> plus two partial checks</td>
+<td>✅ One <code>ck_review_cases_state</code> CHECK covers OPEN, IN_REVIEW, and CLOSED for all six dependent columns</td>
+<td>Under the Lab 2 checks, an OPEN case could still have an outcome or a closure reason.</td>
+</tr>
+<tr>
+<td>A-5</td>
+<td><code>Users.created_at</code> appeared in only one lab</td>
+<td>Missing from the data dictionary</td>
+<td>Present in the ERD</td>
+<td>✅ Present (<code>users.created_at</code>)</td>
+<td>The ERD and the dictionary now match.</td>
+</tr>
+<tr>
+<td>A-6</td>
+<td>Squad roles were swapped between the labs</td>
+<td>Rabia BO, Esra AID</td>
+<td>Esra BO, Rabia AID</td>
+<td>⏳ The team must say which roles hold for Lab 3</td>
+<td>The final report and the 4 reflections must use one role list.</td>
+</tr>
+</tbody>
+</table>
+<h2>B. Gaps that only showed up when we built the live database</h2>
+<p>The Lab 2 ERD was already submitted, so the structure is kept: the same 8 entities, keys and
+relationships. The only new column is <code>fire_detections.detection_type</code> (B-1). Every other fix
+below is a constraint, trigger, procedure or view, not a new table or column.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Gap</th>
+<th>Fix</th>
+<th>Object</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-1</td>
+<td><strong>The FIRMS <code>type</code> attribute was missing.</strong> Inspecting the real CSV showed that <strong>2,439 of 10,999 detections (22.2 %)</strong> in July–August 2024 are type 2, meaning static land sources such as industrial plants. Another 49 are offshore. Counting these as "fire activity" inflates every statistic.</td>
+<td>Added <code>detection_type CHAR(1)</code> with <code>CHECK IN ('0','1','2','3')</code>. The batch view reports vegetation and static counts separately.</td>
+<td><code>fire_detections.detection_type</code>, <code>v_batch_statistics</code>, <code>v_analysis_run_summary.vegetation_count</code></td>
+</tr>
+<tr>
+<td>B-5</td>
+<td>No legal or audit document numbering. Lab 3 requires gapless sequential numbering, and <code>IDENTITY</code> leaves gaps after a rollback.</td>
+<td>No new table or column: <code>review_cases.case_id</code> is simply <strong>not</strong> an <code>IDENTITY</code>. An <code>INSTEAD OF INSERT</code> trigger assigns <code>MAX(case_id) + 1</code> while holding <code>WITH (UPDLOCK, HOLDLOCK)</code> until the transaction ends, so concurrent inserts queue up and a failed insert consumes no number. The views show it as <code>RC-000001</code>.</td>
+<td><code>trg_review_cases_ii</code>, <code>v_review_case_aging.case_number</code> (derived)</td>
+</tr>
+<tr>
+<td>B-6</td>
+<td>KVKK masking and the anonymization steps were described in Lab 2 but never implemented.</td>
+<td><code>v_users_masked</code> serves masked names and e-mails. <code>sp_anonymize_user</code> replaces the personal data and keeps <code>user_id</code>, so history survives (BR-15).</td>
+<td><code>v_users_masked</code>, <code>sp_anonymize_user</code></td>
+</tr>
+<tr>
+<td>B-7</td>
+<td>BR-16 said totals would come from "queries or views", but no view was defined.</td>
+<td>Added four Conger views. No total is stored in any table.</td>
+<td><code>v_analysis_run_summary</code>, <code>v_batch_statistics</code>, <code>v_daily_detections</code>, <code>v_review_case_aging</code></td>
+</tr>
+<tr>
+<td>B-8</td>
+<td>Most role rules (BR-01) were enforced only by the application. A direct SQL client could bypass them.</td>
+<td>Insert triggers now check role and <code>is_active</code> in the database itself. This gives defense in depth.</td>
+<td><code>trg_import_batches_ai</code>, <code>trg_monitoring_areas_ai</code>, <code>trg_analysis_runs_ai</code>, <code>trg_review_cases_ii</code></td>
+</tr>
+<tr>
+<td>B-9</td>
+<td>Closing a case only checked the actor in the API, as Lab 2 TC-05 assumed.</td>
+<td><code>sp_close_review_case</code> locks the row and checks that the caller is the assignee.</td>
+<td><code>sp_close_review_case</code></td>
+</tr>
+<tr>
+<td>B-10</td>
+<td>Lab 1 allowed physical deletion of unused areas, but Lab 2 had no DELETE path at all.</td>
+<td>Unreferenced users, areas, and satellites can be deleted. Referenced rows are protected by <code>ON DELETE NO ACTION</code>. The live demo shows SQL Server error 547 for this case.</td>
+<td>all <code>fk_*</code> constraints</td>
+</tr>
+</tbody>
+</table>
+<h2>C. Changes forced by the DBMS (PostgreSQL/PostGIS → Microsoft SQL Server)</h2>
+<p>Lab 2 was designed for PostgreSQL/PostGIS. The instructor requires Microsoft SQL Server for
+Lab 3, so the following constructs were translated. No business rule was weakened.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Lab 2 (PostgreSQL)</th>
+<th>Lab 3 (SQL Server)</th>
+<th>Effect on the rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-1</td>
+<td><code>GENERATED ALWAYS AS IDENTITY</code></td>
+<td><code>IDENTITY(1,1)</code></td>
+<td>None.</td>
+</tr>
+<tr>
+<td>C-2</td>
+<td><code>TIMESTAMPTZ</code></td>
+<td><code>DATETIME2(0)</code> stored in UTC; defaults and triggers use <code>SYSUTCDATETIME()</code>.</td>
+<td>The UTC convention is now explicit.</td>
+</tr>
+<tr>
+<td>C-3</td>
+<td>Partial unique index <code>file_sha256 WHERE status &lt;&gt; 'FAILED'</code></td>
+<td><strong>Filtered unique index</strong> <code>uq_import_batches_active_hash … WHERE status IN ('PENDING','VALIDATING','COMPLETED')</code>.</td>
+<td>BR-03 is unchanged; a duplicate upload raises error <strong>2601</strong>.</td>
+</tr>
+<tr>
+<td>C-4</td>
+<td><code>EXCLUDE USING gist (… tstzrange … WITH &amp;&amp;)</code></td>
+<td><code>AFTER UPDATE</code> trigger that first locks the satellite's row <code>WITH (UPDLOCK, HOLDLOCK)</code> and then checks for overlap.</td>
+<td>BR-05 is still serialized per satellite.</td>
+</tr>
+<tr>
+<td>C-5</td>
+<td><code>RETURNING case_id</code>; <code>SELECT … FOR UPDATE</code></td>
+<td><code>@@ROWCOUNT</code>; table hint <code>WITH (UPDLOCK, HOLDLOCK, ROWLOCK)</code></td>
+<td>BR-12 claim logic is unchanged.</td>
+</tr>
+<tr>
+<td>C-6</td>
+<td>PostGIS <code>GEOMETRY(Point/Polygon,4326)</code>, <code>ST_CoveredBy</code></td>
+<td><code>geography</code> (SRID 4326), <code>STIntersects</code>, <code>STWithin</code>; spatial index <code>sx_monitoring_areas_boundary</code></td>
+<td><code>geography</code> measures on the earth's surface, not on a flat plane. Its WKT is written "longitude latitude", and a polygon ring must be counter-clockwise; a CHECK (<code>EnvelopeAngle() &lt; 90</code>) rejects a ring drawn the wrong way, which SQL Server would otherwise read as "the whole world minus this area".</td>
+</tr>
+<tr>
+<td>C-7</td>
+<td><code>BEFORE</code> row triggers and <code>RAISE EXCEPTION</code></td>
+<td>SQL Server has no BEFORE triggers. Rules are checked in set-based <code>AFTER</code> triggers (on the <code>inserted</code>/<code>deleted</code> tables) that roll the statement back with <code>THROW 500xx, 'BR-xx: …'</code>. Gapless case numbering uses an <code>INSTEAD OF INSERT</code> trigger.</td>
+<td>Every rule is still enforced inside the database. The error number tells which rule fired (BR-12 → 50012).</td>
+</tr>
+<tr>
+<td>C-8</td>
+<td><code>ON DELETE RESTRICT</code></td>
+<td><code>ON DELETE NO ACTION ON UPDATE NO ACTION</code> (SQL Server has no RESTRICT keyword; NO ACTION is checked at once and behaves the same).</td>
+<td>A delete of a referenced row raises error <strong>547</strong>.</td>
+</tr>
+<tr>
+<td>C-9</td>
+<td><code>TEXT</code>, <code>VARCHAR</code> with UTF-8</td>
+<td><code>NVARCHAR</code> for text that may contain Turkish characters (ğ, ş, İ); codes and hashes use the binary collation <code>Latin1_General_100_BIN2</code>. The database collation is <code>Latin1_General_100_CI_AS_SC</code>.</td>
+<td>Codes such as <code>'IN_REVIEW'</code> compare exactly. Under a Turkish collation, <code>'i'</code> and <code>'I'</code> are different letters, so a case-insensitive Turkish comparison of codes would be unsafe.</td>
+</tr>
+<tr>
+<td>C-10</td>
+<td>Unquoted names in mixed case (<code>ImportBatches</code>)</td>
+<td>snake_case names in schema <code>dbo</code> (<code>dbo.import_batches</code>)</td>
+<td>Consistent naming in SQL, the app and the report.</td>
+</tr>
+<tr>
+<td>C-11</td>
+<td><code>VARCHAR(n)</code> for names and titles; <code>TEXT</code>; <code>BOOLEAN</code>; <code>INTEGER</code>; <code>NUMERIC(12,4)</code></td>
+<td><code>NVARCHAR(n)</code> with the same length (Turkish letters); <code>NVARCHAR(MAX)</code>; <code>BIT</code>; <code>INT</code>; <code>DECIMAL(12,4)</code></td>
+<td>Type names only; every column of the Lab 2 ERD keeps its name, key role and nullability.</td>
+</tr>
+</tbody>
+</table>
+<h2>D. Kept on purpose, because each one is already correct</h2>
+<ul>
+<li><strong>The study boundary stays a function</strong>, as in Lab 2: <code>dbo.turkiye_boundary()</code> returns the fixed
+  WGS84 polygon. The detection and monitoring-area triggers call it (BR-02, BR-07).</li>
+<li><strong><code>fire_detections.location</code> stays one spatial point</strong> (<code>GEOGRAPHY</code>, CHECK: a Point with SRID 4326);
+  latitude and longitude are read with <code>location.Lat</code> and <code>location.Long</code>.</li>
+<li><strong><code>import_batches.validation_report_path</code> stays a file path</strong>: the app writes the report to
+  <code>data/reports/batch_&lt;id&gt;_validation.txt</code> and stores only the path.</li>
+<li><strong>The M:N relationship stays resolved by a junction table.</strong> <code>analysis_runs</code> sits between <code>import_batches</code> and <code>monitoring_areas</code> and has its own attributes: the interval, the filters, and the status. No relationship is left unresolved.</li>
+<li><strong>Every foreign key still blocks the delete or update of a referenced row</strong> (<code>ON DELETE NO ACTION ON UPDATE NO ACTION</code>, SQL Server's form of RESTRICT), as BR-15 requires.</li>
+<li><strong><code>case_notes</code> stays append-only</strong>, as BR-14 requires. Update and delete triggers raise an error.</li>
+</ul>
+<h1>3. Final physical Crow's Foot ERD</h1>
+<p>The diagram below is <strong>generated from the live database catalog</strong> (<code>sys.tables</code>, <code>sys.columns</code>,
+<code>sys.indexes</code>, <code>sys.foreign_keys</code>) by <code>scripts/export_erd.py</code>, so it matches the running
+<code>wildfire_db</code> exactly. It keeps the eight entities, keys and relationships of the Lab 2 ERD.
+The only structural addition is the column <code>fire_detections.detection_type</code>; all other
+differences are SQL Server data types (section 2, part C).</p>
+<figure class="erd"><img src="../docs/erd/wildfire_db_erd.png"><figcaption>Figure 1 — Physical ERD of
+<code>wildfire_db</code> (Crow's Foot). PK primary key · FK foreign key (ON DELETE NO ACTION) · UK unique ·
+UQ1 composite unique (<code>batch_id</code>, <code>source_row_hash</code>) · "NULL" marks the only nullable
+columns · "filtered unique": unique index on <code>file_sha256</code> WHERE status IN
+('PENDING','VALIDATING','COMPLETED').</figcaption></figure>
+
+<p><strong>Cardinalities.</strong> One satellite has zero or many batches; one batch has zero or many detections;
+one user uploads batches, draws areas, requests analyses, opens, holds and annotates cases.
+The <strong>M:N relationship between <code>import_batches</code> and <code>monitoring_areas</code> is resolved by the
+junction table <code>analysis_runs</code></strong>, which carries its own attributes (interval, filters,
+status). One analysis has at most one review case (<code>UNIQUE (analysis_run_id)</code>), and one case
+has zero or many notes.</p>
+<p><strong>The study boundary</strong> is not a table: as in Lab 2 it is the function <code>dbo.turkiye_boundary()</code>,
+which returns a WGS84 <code>GEOGRAPHY</code> polygon used by the detection and monitoring-area triggers.</p>
+<h1>4. Normalization proofs (1NF → BCNF)</h1>
+<p>This document proves the normal forms of three core tables: <code>fire_detections</code>,
+<code>import_batches</code> and <code>review_cases</code>. It closes with a short note on the other tables.</p>
+<p><strong>Notation.</strong> <em>R(A, B, …)</em> is a relation and <em>X → Y</em> is a functional dependency (FD).
+<em>X⁺</em> is the attribute closure of <em>X</em> under the FD set <em>F</em>. A <strong>prime</strong> attribute is part of
+at least one candidate key.</p>
+<p><strong>Definitions used</strong></p>
+<ul>
+<li><strong>1NF:</strong> every attribute holds one atomic value from its domain. There are no repeating
+  groups and no multi-valued fields.</li>
+<li><strong>2NF:</strong> 1NF holds, and no non-prime attribute depends on a <em>proper subset</em> of a candidate key
+  (no partial dependency).</li>
+<li><strong>3NF:</strong> 2NF holds, and for every non-trivial FD <em>X → A</em>, either <em>X</em> is a superkey or <em>A</em> is
+  prime (no transitive dependency of a non-prime attribute on a key).</li>
+<li><strong>BCNF:</strong> for every non-trivial FD <em>X → Y</em>, <em>X</em> is a superkey.</li>
+</ul>
+<hr />
+<h2>Starting point: the unnormalized FIRMS row (UNF)</h2>
+<p>One line of the NASA FIRMS CSV contains:</p>
+<pre><code>latitude, longitude, brightness, scan, track, acq_date, acq_time, satellite,
+instrument, confidence, version, bright_t31, frp, daynight, type
+</code></pre>
+<p>A naive design would store this line as is, and add the file name, the upload user, the
+satellite name and the review notes to it. That design has three problems:</p>
+<ol>
+<li><strong>Repeating data.</strong> <code>satellite</code>, <code>instrument</code> and <code>version</code> are the same on every row of a
+   file (87,598 copies in our download). Information about the file is repeated on every row.</li>
+<li><strong>Two atomic values split across two fields.</strong> <code>acq_date</code> and <code>acq_time</code> together form one
+   instant, so the design is not reliably atomic.</li>
+<li><strong>Multi-valued fields.</strong> Storing "review notes" inside the row would require a list.</li>
+</ol>
+<p>These three problems are resolved by the decomposition below, and the proofs that follow verify
+the result.</p>
+<hr />
+<h2>1. <code>fire_detections</code></h2>
+<p><strong>Relation</strong></p>
+<pre><code>FireDetections(detection_id, batch_id, source_row_number, source_row_hash,
+               observed_at, location, confidence, frp_mw,
+               daynight, detection_type)
+</code></pre>
+<p><code>location</code> is one atomic spatial value (a WGS84 point, as in Lab 2); see step 1.5.</p>
+<p><strong>Functional dependencies</strong> (taken from the business rules)</p>
+<table>
+<thead>
+<tr>
+<th>FD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1: <code>detection_id → all attributes</code></td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td>F2: <code>{batch_id, source_row_number} → all attributes</code></td>
+<td>A batch is one immutable file, and a row number identifies one line of it (the importer numbers each line exactly once).</td>
+</tr>
+<tr>
+<td>F3: <code>{batch_id, source_row_hash} → all attributes</code></td>
+<td>BR-03: an exact source row is stored once per batch (<code>uq_fire_detections_hash</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>No other FD holds. In particular:</p>
+<ul>
+<li><code>location ↛ observed_at</code>: nothing in the source forbids two rows at the same
+  coordinates. A static heat source (FIRMS type 2) is detected again on many days at nearly the
+  same position.</li>
+<li><code>observed_at ↛ anything</code>: one satellite pass yields hundreds of rows with the same <code>acq_time</code>.</li>
+<li><code>batch_id ↛ any detection attribute</code>: a batch has thousands of detections.</li>
+</ul>
+<p><strong>Candidate keys.</strong> Each closure below contains every attribute, so each set is a superkey.
+None of their proper subsets is:</p>
+<ul>
+<li><code>{detection_id}⁺</code> = all attributes, by F1.</li>
+<li><code>{batch_id, source_row_number}⁺</code> = all attributes, by F2.</li>
+<li><code>{batch_id, source_row_hash}⁺</code> = all attributes, by F3.</li>
+<li><code>{batch_id}⁺ = {batch_id}</code>, <code>{source_row_number}⁺ = {source_row_number}</code> and
+  <code>{source_row_hash}⁺ = {source_row_hash}</code>, so the composite keys are minimal.</li>
+</ul>
+<p><strong>Prime attributes:</strong> <code>detection_id</code>, <code>batch_id</code>, <code>source_row_number</code>, <code>source_row_hash</code>.</p>
+<h3>1.1 First normal form</h3>
+<ul>
+<li>Every attribute has one atomic value. The date and time from the source are combined into
+  one <code>observed_at</code> DATETIME2. <code>location</code> is a single point value.</li>
+<li>No attribute holds a list. A detection has exactly one confidence, one FRP and one day/night
+  flag.</li>
+<li>The primary key <code>detection_id</code> makes every row unique.</li>
+</ul>
+<p><strong>⇒ 1NF holds.</strong></p>
+<h3>1.2 Second normal form</h3>
+<p>Only the two composite keys could produce a partial dependency, and both contain <code>batch_id</code>.
+We must show that no non-prime attribute depends on <code>batch_id</code> alone, nor on
+<code>source_row_number</code> or <code>source_row_hash</code> alone:</p>
+<ul>
+<li><code>{batch_id}⁺ = {batch_id}</code>. No detection attribute is functionally determined by the batch.</li>
+<li><strong>This is why the batch-level facts are not in this table.</strong> In the FIRMS row, <code>satellite</code>,
+  <code>instrument</code> and <code>version</code> depend only on the file, which would be a partial dependency
+  <code>batch_id → satellite, product_version</code>. The decomposition moves them to <code>import_batches</code>
+  (as <code>satellite_id</code>, <code>product_code</code> and <code>product_version</code>), where <code>batch_id</code> is the whole key.</li>
+<li><code>{source_row_number}⁺</code> and <code>{source_row_hash}⁺</code> contain only themselves, because the same row
+  number exists in every batch.</li>
+</ul>
+<p><strong>⇒ No partial dependencies, so 2NF holds.</strong></p>
+<h3>1.3 Third normal form</h3>
+<p>We need every non-trivial FD <em>X → A</em> to have a superkey <em>X</em> or a prime <em>A</em>. The only
+non-trivial FDs are F1–F3, and their left sides are all candidate keys. There is no FD between
+non-key attributes. For example:</p>
+<ul>
+<li><code>confidence ↛ frp_mw</code></li>
+<li><code>daynight ↛ confidence</code></li>
+<li><code>detection_type ↛ frp_mw</code></li>
+</ul>
+<p><strong>This is why the satellite name is not here.</strong> The chain
+<code>detection → batch → satellite → satellite_name</code> would be a transitive dependency. It is broken
+by storing the satellite only in <code>satellites</code> and reaching it through <code>import_batches</code>.</p>
+<p><strong>⇒ 3NF holds.</strong></p>
+<h3>1.4 BCNF</h3>
+<p>Every determinant (<code>detection_id</code>, <code>{batch_id, source_row_number}</code> and
+<code>{batch_id, source_row_hash}</code>) is a superkey.</p>
+<p><strong>⇒ BCNF holds.</strong></p>
+<h3>1.5 The spatial <code>location</code> column</h3>
+<p><code>location</code> holds one WGS84 point (<code>GEOGRAPHY</code>, CHECK: <code>STGeometryType() = 'Point'</code>, SRID 4326),
+exactly as the Lab 2 ERD had it. It is one atomic value, so 1NF holds. Latitude and longitude
+are not stored a second time; they are read back with <code>location.Lat</code> and <code>location.Long</code>,
+so no derived value is maintained by hand (Conger) and no update anomaly is possible.</p>
+<hr />
+<h2>2. <code>import_batches</code></h2>
+<p><strong>Relation</strong></p>
+<pre><code>ImportBatches(batch_id, satellite_id, uploaded_by, filename,
+              file_sha256, source_url, product_code, product_version,
+              coverage_start, coverage_end, status, validation_report_path,
+              created_at, completed_at)
+</code></pre>
+<p>BR-03 is enforced by a filtered unique index on <code>file_sha256</code> (<code>WHERE status IN
+('PENDING','VALIDATING','COMPLETED')</code>). An index adds no attribute, so the relation is unchanged.</p>
+<p><strong>Functional dependencies</strong></p>
+<table>
+<thead>
+<tr>
+<th>FD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1: <code>batch_id → all attributes</code></td>
+<td>Surrogate key; a batch is one upload event.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Candidate-key test for the file hash.</strong> Is <code>file_sha256</code> a key, or does it at least
+determine the declared metadata?</p>
+<ul>
+<li>It is <strong>not a key</strong>. BR-03 allows the same file to be uploaded again after a FAILED
+  attempt. Two rows with the same <code>file_sha256</code> can therefore exist: one FAILED and one
+  current. The database states this exactly with <code>UNIQUE(active_file_sha256)</code>.</li>
+<li><code>file_sha256 ↛ coverage_start, coverage_end, product_version, …</code>. These are metadata the
+  administrator <strong>declares</strong> at upload; they are not computed from the file content. A FAILED
+  batch is often retried <em>because</em> a declaration was wrong. Seed batch 3, for example, failed
+  BR-05 because its declared coverage overlapped batch 2; the retry of that file would declare a
+  corrected interval. The same content can therefore carry different declared metadata, so the
+  FD does not hold.</li>
+<li><code>{satellite_id, product_code, product_version, coverage_start} ↛ batch_id</code>. FAILED batches
+  can repeat the same declaration, and BR-05 only constrains COMPLETED batches.</li>
+</ul>
+<p>The only candidate key is <code>{batch_id}</code>.</p>
+<h3>2.1 First normal form</h3>
+<p>Every value is atomic:</p>
+<ul>
+<li>the coverage is two scalar instants, not a range literal;</li>
+<li>the validation report is one text value;</li>
+<li>there are no repeating groups. The detections of a batch are in their own table, linked by
+  a foreign key.</li>
+</ul>
+<p><strong>⇒ 1NF holds.</strong></p>
+<h3>2.2 Second normal form</h3>
+<p>The only candidate key, <code>{batch_id}</code>, has a single attribute, so a partial dependency is
+impossible.</p>
+<p><strong>⇒ 2NF holds.</strong></p>
+<h3>2.3 Third normal form</h3>
+<p>We need a non-key attribute <em>X</em> with <em>X → A</em> for a non-prime <em>A</em>. Candidates checked:</p>
+<ul>
+<li><code>satellite_id → product_code</code>? No. One satellite can deliver several products.</li>
+<li><code>uploaded_by → anything</code>? No. One admin uploads many batches.</li>
+<li><code>status → completed_at</code>? No. <code>completed_at</code> is a time, not a function of the status. The rule
+  <code>(status = 'COMPLETED') = (completed_at IS NOT NULL)</code> is a <strong>CHECK constraint on nullability</strong>,
+  not an FD: knowing the status does not tell you the timestamp.</li>
+</ul>
+<p><strong>Decomposition already applied in Lab 1:</strong></p>
+<ul>
+<li>the satellite name lives in <code>satellites</code>, because <code>satellite_id → name</code>;</li>
+<li>the uploader's name lives in <code>users</code>, because <code>uploaded_by → full_name</code>.</li>
+</ul>
+<p>Keeping either name here would create a transitive dependency.</p>
+<p><strong>⇒ No transitive dependency, so 3NF holds.</strong></p>
+<h3>2.4 BCNF</h3>
+<p>The only determinant is <code>batch_id</code>, which is a key.</p>
+<p><strong>⇒ BCNF holds.</strong></p>
+<hr />
+<h2>3. <code>review_cases</code></h2>
+<p><strong>Relation</strong></p>
+<pre><code>ReviewCases(case_id, analysis_run_id, opened_by, assigned_to,
+            title, status, outcome, closure_reason, created_at,
+            assigned_at, closed_at)
+</code></pre>
+<p><strong>Functional dependencies</strong></p>
+<table>
+<thead>
+<tr>
+<th>FD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1: <code>case_id → all attributes</code></td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td>F2: <code>analysis_run_id → all attributes</code></td>
+<td>BR-11: at most one review per analysis, <code>UNIQUE</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Candidate keys:</strong> <code>{case_id}</code> and <code>{analysis_run_id}</code>, each with a single attribute.
+<strong>Prime attributes:</strong> those two. (<code>case_id</code> is also the gapless legal number; the label
+<code>RC-000001</code> is computed in a view, not stored.)</p>
+<h3>3.1 First normal form</h3>
+<ul>
+<li>Each case has <strong>one</strong> assignee. That is why <code>assigned_to</code> is a single foreign key and not a
+  list (BR-12).</li>
+<li><strong>Notes were split out.</strong> A case can have many notes. Keeping them in one field, such as
+  <code>notes = "note1; note2; …"</code>, would violate 1NF and lose the author and time of each note.
+  They are stored in <code>case_notes</code>, one row per note, linked by <code>case_id</code>.</li>
+</ul>
+<p><strong>⇒ 1NF holds.</strong></p>
+<h3>3.2 Second normal form</h3>
+<p>All candidate keys have a single attribute, so there can be no partial dependency.</p>
+<p><strong>⇒ 2NF holds.</strong></p>
+<h3>3.3 Third normal form</h3>
+<p>We check whether any non-prime attribute determines another:</p>
+<ul>
+<li><code>assigned_to ↛ assigned_at</code>: one analyst claims many cases at different times.</li>
+<li><code>opened_by ↛ title</code>.</li>
+<li><code>status ↛ outcome</code>: two CLOSED cases can have different outcomes.</li>
+<li><code>outcome ↛ closure_reason</code>.</li>
+</ul>
+<p>The state table "OPEN ⇒ assignee and closure fields are NULL…" restricts <strong>which combinations
+are allowed</strong> (<code>ck_review_cases_state</code>). It does not make one attribute a function of another,
+so it is not an FD.</p>
+<p><strong>Facts that belong to other entities stay there:</strong></p>
+<ul>
+<li>the analyst's name and role are in <code>users</code>: <code>assigned_to → full_name, role</code> would be a
+  transitive dependency;</li>
+<li>the area, batch and filters are in <code>analysis_runs</code>: <code>analysis_run_id → area_id</code> is allowed
+  here only because <code>analysis_run_id</code> is itself a key, but storing <code>area_id</code> in this table would
+  duplicate data, so it is reached through a join instead.</li>
+</ul>
+<p><strong>⇒ 3NF holds.</strong></p>
+<h3>3.4 BCNF</h3>
+<p>Every determinant is a candidate key, including the alternate key <code>analysis_run_id</code>.</p>
+<p><strong>⇒ BCNF holds.</strong></p>
+<hr />
+<h2>4. Other tables (short form)</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Candidate keys</th>
+<th>Notes</th>
+<th>Highest NF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td><code>user_id</code>, <code>email</code></td>
+<td><code>role</code> and <code>is_active</code> describe the user only.</td>
+<td>BCNF</td>
+</tr>
+<tr>
+<td><code>satellites</code></td>
+<td><code>satellite_id</code>, <code>source_code</code></td>
+<td>Lookup table.</td>
+<td>BCNF</td>
+</tr>
+<tr>
+<td><code>monitoring_areas</code></td>
+<td><code>area_id</code></td>
+<td>The geometry is one atomic spatial value.</td>
+<td>BCNF</td>
+</tr>
+<tr>
+<td><code>analysis_runs</code></td>
+<td><code>analysis_run_id</code></td>
+<td>Junction of the batch↔area M:N relationship. Its attributes (interval, filters, status) describe <strong>one run</strong>, not the batch or the area alone, so none can move to a parent table.</td>
+<td>BCNF</td>
+</tr>
+<tr>
+<td><code>case_notes</code></td>
+<td><code>note_id</code></td>
+<td>One note per row (1NF fix for notes).</td>
+<td>BCNF</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Derived values (BR-16, Conger).</strong> No table stores a detection count, an average FRP, a
+percentage or a case age. All of them are computed in the views <code>v_analysis_run_summary</code>,
+<code>v_batch_statistics</code>, <code>v_daily_detections</code> and <code>v_review_case_aging</code>. Storing them would add
+FDs on aggregates and the update anomalies that come with them.</p>
+<h1>5. Steve Conger views: totals computed, never stored</h1>
+<p>No table stores a count, an average, a percentage or an overdue figure (BR-16). Five views
+compute them on every read, so they can never drift from the detail rows. The outputs below
+were taken from the live database on the seed data.</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it computes</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v_analysis_run_summary</code></td>
+<td>per analysis: matching detections (spatial <code>STIntersects</code> + filters), average and maximum FRP, day/night split, vegetation count</td>
+<td>Analyses page, Q8</td>
+</tr>
+<tr>
+<td><code>v_batch_statistics</code></td>
+<td>per imported file: detections by confidence and by type (vegetation vs static source), night share, first and last observation</td>
+<td>Dashboard, Q3</td>
+</tr>
+<tr>
+<td><code>v_daily_detections</code></td>
+<td>daily counts of COMPLETED batches</td>
+<td>Dashboard chart, Q1, Q6</td>
+</tr>
+<tr>
+<td><code>v_review_case_aging</code></td>
+<td>age in days, hours to claim, <strong>SLA overdue days</strong> (&gt; 7 days), note count, and the gapless label <code>RC-000001</code> derived from <code>case_id</code></td>
+<td>Review cases page, Q5</td>
+</tr>
+<tr>
+<td><code>v_users_masked</code></td>
+<td>KVKK-masked name and e-mail</td>
+<td>Users page for non-admins</td>
+</tr>
+</tbody>
+</table>
+<p class='viewname'><b><code>v_batch_statistics</code></b> — sample output</p>
+<table class="data small"><thead><tr><th>batch_id</th><th>status</th><th>detection_count</th><th>vegetation_count</th><th>static_source_count</th><th>avg_frp_mw</th><th>night_pct</th></tr></thead><tbody><tr><td>1</td><td>COMPLETED</td><td>3197</td><td>2304</td><td>872</td><td>6.92</td><td>64.0</td></tr><tr><td>2</td><td>COMPLETED</td><td>7802</td><td>6207</td><td>1567</td><td>8.14</td><td>55.1</td></tr><tr><td>3</td><td>FAILED</td><td>0</td><td>0</td><td>0</td><td></td><td></td></tr><tr><td>4</td><td>PENDING</td><td>0</td><td>0</td><td>0</td><td></td><td></td></tr></tbody></table>
+<p class='viewname'><b><code>v_analysis_run_summary</code></b> — sample output</p>
+<table class="data small"><thead><tr><th>analysis_run_id</th><th>area_name</th><th>confidence_filter</th><th>daynight_filter</th><th>detection_count</th><th>vegetation_count</th><th>avg_frp_mw</th><th>night_pct</th></tr></thead><tbody><tr><td>1</td><td>Muş Plain</td><td>ALL</td><td>ALL</td><td>946</td><td>946</td><td>8.29</td><td>63.1</td></tr><tr><td>2</td><td>Muş Plain</td><td>ALL</td><td>N</td><td>597</td><td>597</td><td>3.38</td><td>100.0</td></tr><tr><td>6</td><td>Çukurova (Adana–Osmaniye)</td><td>NOMINAL_HIGH</td><td>ALL</td><td>457</td><td>415</td><td>6.25</td><td>12.9</td></tr><tr><td>10</td><td>Şanlıurfa–Siverek Farmland</td><td>ALL</td><td>ALL</td><td>326</td><td>326</td><td>9.55</td><td>59.8</td></tr><tr><td>4</td><td>Aydın–Muğla Uplands</td><td>ALL</td><td>ALL</td><td>279</td><td>279</td><td>30.73</td><td>73.1</td></tr></tbody></table>
+<p class='viewname'><b><code>v_review_case_aging</code></b> — sample output</p>
+<table class="data small"><thead><tr><th>case_number</th><th>status</th><th>assigned_to_name</th><th>note_count</th><th>age_days</th><th>overdue_days</th><th>is_overdue</th></tr></thead><tbody><tr><td>RC-000001</td><td>CLOSED</td><td>Kerem Özdemir</td><td>3</td><td>4</td><td>0</td><td>False</td></tr><tr><td>RC-000002</td><td>CLOSED</td><td>Zeynep Arslan</td><td>2</td><td>2</td><td>0</td><td>False</td></tr><tr><td>RC-000003</td><td>CLOSED</td><td>Elif Karaca</td><td>4</td><td>8</td><td>1</td><td>True</td></tr><tr><td>RC-000004</td><td>CLOSED</td><td>Burak Şahin</td><td>2</td><td>4</td><td>0</td><td>False</td></tr><tr><td>RC-000005</td><td>IN_REVIEW</td><td>Kerem Özdemir</td><td>2</td><td>20</td><td>13</td><td>True</td></tr><tr><td>RC-000006</td><td>IN_REVIEW</td><td>Zeynep Arslan</td><td>2</td><td>26</td><td>19</td><td>True</td></tr><tr><td>RC-000007</td><td>IN_REVIEW</td><td>Burak Şahin</td><td>1</td><td>14</td><td>7</td><td>True</td></tr><tr><td>RC-000008</td><td>OPEN</td><td></td><td>0</td><td>28</td><td>21</td><td>True</td></tr><tr><td>RC-000009</td><td>OPEN</td><td></td><td>0</td><td>13</td><td>6</td><td>True</td></tr><tr><td>RC-000010</td><td>OPEN</td><td></td><td>0</td><td>12</td><td>5</td><td>True</td></tr></tbody></table>
+<p class='viewname'><b><code>v_users_masked</code></b> — sample output</p>
+<table class="data small"><thead><tr><th>user_id</th><th>full_name_masked</th><th>email_masked</th><th>role</th></tr></thead><tbody><tr><td>1</td><td>S*** A***</td><td>se***@wildfire-demo.test</td><td>ADMIN</td></tr><tr><td>2</td><td>M*** D***</td><td>mu***@wildfire-demo.test</td><td>ADMIN</td></tr><tr><td>3</td><td>E*** K***</td><td>el***@wildfire-demo.test</td><td>ANALYST</td></tr><tr><td>4</td><td>K*** Ö***</td><td>ke***@wildfire-demo.test</td><td>ANALYST</td></tr><tr><td>5</td><td>Z*** A***</td><td>ze***@wildfire-demo.test</td><td>ANALYST</td></tr></tbody></table>
+
+<p>The "overdue penalty" of this domain is the review SLA: a case should be closed within 7 days.
+<code>overdue_days = age_days − 7</code> is computed in <code>v_review_case_aging</code>; nothing is written back.</p>
+<h1>6. Executable scripts: DDL, seed data and rule tests</h1>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+<th>Run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sql/01_schema_ddl.sql</code></td>
+<td>Drops and recreates <code>wildfire_db</code>: tables, constraints, functions, triggers, procedures, views</td>
+<td>SSMS → Execute (F5)</td>
+</tr>
+<tr>
+<td><code>sql/02_data_seed.sql</code></td>
+<td>Loads the seed data (generated by <code>scripts/build_seed.py</code>; ~45 s because every row passes the triggers)</td>
+<td>F5</td>
+</tr>
+<tr>
+<td><code>sql/00_app_user.sql</code></td>
+<td>Creates the restricted application user <code>wildfire_app</code> and its role</td>
+<td>F5</td>
+</tr>
+<tr>
+<td><code>sql/03_business_queries.sql</code></td>
+<td>Eight analytics queries and the two-window locking demo</td>
+<td>F5 / per query</td>
+</tr>
+<tr>
+<td><code>sql/04_rule_tests.sql</code></td>
+<td>39 automatic tests; each breaks one rule on purpose inside a rolled-back transaction</td>
+<td>F5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Objects in the live database</strong></p>
+<table class="data narrow"><thead><tr><th>Object type</th><th>Count</th></tr></thead><tbody><tr><td>Tables</td><td>8</td></tr><tr><td>Named CHECK constraints</td><td>40</td></tr><tr><td>Foreign keys</td><td>12</td></tr><tr><td>Triggers (14 AFTER, 1 INSTEAD OF)</td><td>15</td></tr><tr><td>Stored procedures</td><td>3</td></tr><tr><td>Functions</td><td>2</td></tr><tr><td>Views</td><td>5</td></tr><tr><td>Filtered unique indexes</td><td>1</td></tr><tr><td>Spatial indexes</td><td>1</td></tr></tbody></table>
+
+<p><strong>Seed data.</strong> All observations are <strong>real</strong> NASA FIRMS VIIRS S-NPP (375 m, collection 2) rows
+for Türkiye, July–August 2024. People, areas, analyses and reviews are fictional but coherent:
+every row is inserted through the same lifecycle the application uses (batches go PENDING →
+VALIDATING → COMPLETED, cases OPEN → IN_REVIEW → CLOSED), so every trigger accepts it.</p>
+<table class="data narrow"><thead><tr><th>Table</th><th>Rows after 02_data_seed.sql</th></tr></thead><tbody><tr><td>users</td><td>12</td></tr><tr><td>satellites</td><td>3</td></tr><tr><td>import_batches</td><td>4</td></tr><tr><td>fire_detections</td><td>10,999</td></tr><tr><td>monitoring_areas</td><td>12</td></tr><tr><td>analysis_runs</td><td>26</td></tr><tr><td>review_cases</td><td>10</td></tr><tr><td>case_notes</td><td>16</td></tr><tr><td>total</td><td>11,082</td></tr></tbody></table>
+
+<p>The seed deliberately contains the edge cases the rules talk about: a <strong>FAILED</strong> batch rejected
+by BR-05 (overlapping re-export), a <strong>PENDING</strong> batch, an <strong>inactive</strong> area, an analysis with
+<strong>zero</strong> matches (BR-11 demo), an analyst with an IN_REVIEW case (BR-15 demo) and cases in all
+three states.</p>
+<p><strong>Rule tests.</strong> <code>sql/04_rule_tests.sql</code> reports <strong>39 tests, 39 passed, 0 failed</strong> on the
+current schema. Each test names its rule and the expected error (for example T07: same file
+uploaded twice → 2601; T26: claiming an IN_REVIEW case → 50012). The full list is in section 9.</p>
+<h1>7. Advanced analytics queries</h1>
+<p>All eight queries run on the live seed in SSMS. Each states the business question, the SQL
+techniques it demonstrates, the code and the first rows of its result (timings measured on the
+development laptop).</p>
+<h2>Q1. Peak days per monitoring area (CTE + window functions)</h2>
+<p class='question'><b>Business question:</b> For each active area, which day had the most vegetation-fire detections, and how does it compare with the 7-day moving average?&quot; Techniques: CTE, spatial JOIN (STIntersects), AVG() OVER (ROWS frame), RANK()</p>
+
+<p class='tech'><b>Techniques:</b> CTE + window functions</p>
+
+<pre><code>WITH daily AS (
+    SELECT a.area_id,
+           a.name                                         AS area_name,
+           CAST(d.observed_at AS DATE)                    AS day,
+           COUNT(*)                                       AS detections,
+           CAST(AVG(d.frp_mw) AS DECIMAL(8,1))            AS avg_frp
+      FROM dbo.monitoring_areas a
+      JOIN dbo.fire_detections d ON a.boundary.STIntersects(d.location) = 1
+      JOIN dbo.import_batches b  ON b.batch_id = d.batch_id AND b.status = &#x27;COMPLETED&#x27;
+     WHERE a.is_active = 1
+       AND d.detection_type = &#x27;0&#x27;
+     GROUP BY a.area_id, a.name, CAST(d.observed_at AS DATE)
+),
+ranked AS (
+    SELECT daily.*,
+           CAST(AVG(CAST(detections AS DECIMAL(10,2)))
+                OVER (PARTITION BY area_id ORDER BY day
+                      ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS DECIMAL(8,1)) AS moving_avg_7d,
+           RANK() OVER (PARTITION BY area_id ORDER BY detections DESC, day)      AS day_rank
+      FROM daily
+)
+SELECT area_name,
+       day            AS peak_day,
+       detections,
+       moving_avg_7d,
+       CAST(detections / NULLIF(moving_avg_7d, 0) AS DECIMAL(6,1)) AS times_above_avg,
+       avg_frp
+  FROM ranked
+ WHERE day_rank = 1
+ ORDER BY detections DESC;</code></pre>
+
+<p class='result'>Result: 11 rows (151 ms); first 8 shown.</p>
+
+<table class="data small"><thead><tr><th>area_name</th><th>peak_day</th><th>detections</th><th>moving_avg_7d</th><th>times_above_avg</th><th>avg_frp</th></tr></thead><tbody><tr><td>Aydın–Muğla Uplands</td><td>2024-08-16</td><td>122</td><td>62.5</td><td>2.0</td><td>8.7</td></tr><tr><td>Muş Plain</td><td>2024-08-09</td><td>102</td><td>52.9</td><td>1.9</td><td>6.3</td></tr><tr><td>Bolu–Göynük Forests</td><td>2024-08-15</td><td>80</td><td>80.0</td><td>1.0</td><td>45.3</td></tr><tr><td>İzmir Metropolitan Forests</td><td>2024-08-16</td><td>70</td><td>16.9</td><td>4.1</td><td>17.7</td></tr><tr><td>Çukurova (Adana–Osmaniye)</td><td>2024-08-24</td><td>61</td><td>31.1</td><td>2.0</td><td>4.8</td></tr><tr><td>Çanakkale Peninsula</td><td>2024-08-15</td><td>60</td><td>60.0</td><td>1.0</td><td>43.0</td></tr><tr><td>Şanlıurfa–Siverek Farmland</td><td>2024-07-02</td><td>50</td><td>32.5</td><td>1.5</td><td>6.3</td></tr><tr><td>Manisa–Kula</td><td>2024-08-16</td><td>47</td><td>24.8</td><td>1.9</td><td>7.9</td></tr></tbody></table>
+
+<h2>Q2. Month-over-month change per area (CTE + LAG)</h2>
+<p class='question'><b>Business question:</b> Did fire activity in each area rise or fall from July to August 2024?&quot; Techniques: CTE, LAG() OVER, conditional aggregation, NULLIF</p>
+
+<p class='tech'><b>Techniques:</b> CTE + LAG</p>
+
+<pre><code>WITH monthly AS (
+    SELECT a.name                                                  AS area_name,
+           FORMAT(d.observed_at, &#x27;yyyy-MM&#x27;)                        AS month,
+           COUNT(*)                                                AS detections,
+           SUM(CASE WHEN d.detection_type = &#x27;0&#x27; THEN 1 ELSE 0 END) AS vegetation
+      FROM dbo.monitoring_areas a
+      JOIN dbo.fire_detections d ON a.boundary.STIntersects(d.location) = 1
+      JOIN dbo.import_batches b  ON b.batch_id = d.batch_id AND b.status = &#x27;COMPLETED&#x27;
+     WHERE a.is_active = 1
+     GROUP BY a.name, FORMAT(d.observed_at, &#x27;yyyy-MM&#x27;)
+),
+with_prev AS (
+    SELECT monthly.*,
+           LAG(vegetation) OVER (PARTITION BY area_name ORDER BY month) AS prev_month_vegetation
+      FROM monthly
+)
+SELECT area_name, month, detections, vegetation, prev_month_vegetation,
+       CAST(100.0 * (vegetation - prev_month_vegetation)
+            / NULLIF(prev_month_vegetation, 0) AS DECIMAL(8,1)) AS change_pct
+  FROM with_prev
+ ORDER BY area_name, month;</code></pre>
+
+<p class='result'>Result: 18 rows (581 ms); first 8 shown.</p>
+
+<table class="data small"><thead><tr><th>area_name</th><th>month</th><th>detections</th><th>vegetation</th><th>prev_month_vegetation</th><th>change_pct</th></tr></thead><tbody><tr><td>Ankara City Centre (control)</td><td>2024-07</td><td>1</td><td>1</td><td></td><td></td></tr><tr><td>Ankara City Centre (control)</td><td>2024-08</td><td>1</td><td>1</td><td>1</td><td>0.0</td></tr><tr><td>Antalya–Manavgat Coast</td><td>2024-08</td><td>2</td><td>2</td><td></td><td></td></tr><tr><td>Aydın–Muğla Uplands</td><td>2024-08</td><td>279</td><td>279</td><td></td><td></td></tr><tr><td>Bolu–Göynük Forests</td><td>2024-08</td><td>142</td><td>142</td><td></td><td></td></tr><tr><td>Çanakkale Peninsula</td><td>2024-08</td><td>62</td><td>62</td><td></td><td></td></tr><tr><td>Çukurova (Adana–Osmaniye)</td><td>2024-07</td><td>25</td><td>8</td><td></td><td></td></tr><tr><td>Çukurova (Adana–Osmaniye)</td><td>2024-08</td><td>588</td><td>544</td><td>8</td><td>6700.0</td></tr></tbody></table>
+
+<h2>Q3. How much would static sources inflate the statistics?</h2>
+<p class='question'><b>Business question:</b> Per batch and satellite: total detections, static-source share and offshore share — the numbers a spreadsheet workflow would get wrong.&quot; Techniques: multi-table JOIN, conditional aggregation, GROUP BY ROLLUP, GROUPING() to label subtotal rows</p>
+
+<pre><code>SELECT CASE WHEN GROUPING(s.source_code) = 1 THEN &#x27;ALL&#x27; ELSE s.source_code END          AS satellite,
+       CASE WHEN GROUPING(b.batch_id) = 1 THEN &#x27;ALL&#x27; ELSE CAST(b.batch_id AS VARCHAR(10)) END AS batch,
+       COUNT(*)                                                       AS detections,
+       SUM(CASE WHEN d.detection_type = &#x27;0&#x27; THEN 1 ELSE 0 END)        AS vegetation,
+       SUM(CASE WHEN d.detection_type = &#x27;2&#x27; THEN 1 ELSE 0 END)        AS static_sources,
+       SUM(CASE WHEN d.detection_type = &#x27;3&#x27; THEN 1 ELSE 0 END)        AS offshore,
+       CAST(100.0 * SUM(CASE WHEN d.detection_type = &#x27;2&#x27; THEN 1 ELSE 0 END)
+            / COUNT(*) AS DECIMAL(5,1))                               AS static_pct
+  FROM dbo.fire_detections d
+  JOIN dbo.import_batches b ON b.batch_id = d.batch_id
+  JOIN dbo.satellites s     ON s.satellite_id = b.satellite_id
+ WHERE b.status = &#x27;COMPLETED&#x27;
+ GROUP BY ROLLUP (s.source_code, b.batch_id);</code></pre>
+
+<p class='result'>Result: 4 rows (29 ms); first 4 shown.</p>
+
+<table class="data small"><thead><tr><th>satellite</th><th>batch</th><th>detections</th><th>vegetation</th><th>static_sources</th><th>offshore</th><th>static_pct</th></tr></thead><tbody><tr><td>SNPP</td><td>1</td><td>3197</td><td>2304</td><td>872</td><td>21</td><td>27.3</td></tr><tr><td>SNPP</td><td>2</td><td>7802</td><td>6207</td><td>1567</td><td>28</td><td>20.1</td></tr><tr><td>SNPP</td><td>ALL</td><td>10999</td><td>8511</td><td>2439</td><td>49</td><td>22.2</td></tr><tr><td>ALL</td><td>ALL</td><td>10999</td><td>8511</td><td>2439</td><td>49</td><td>22.2</td></tr></tbody></table>
+
+<h2>Q4. Top 3 most intense detections in every area (ROW_NUMBER)</h2>
+<p class='question'><b>Business question:</b> Where and when were the strongest fires (highest FRP) in each area?&quot; Techniques: derived table, ROW_NUMBER() OVER (PARTITION BY)</p>
+
+<p class='tech'><b>Techniques:</b> ROW_NUMBER</p>
+
+<pre><code>SELECT area_name, intensity_rank, observed_at, latitude, longitude, frp_mw, confidence, daynight
+  FROM (SELECT a.name AS area_name, d.observed_at,
+               CAST(d.location.Lat AS DECIMAL(8,5)) AS latitude,
+               CAST(d.location.Long AS DECIMAL(8,5)) AS longitude,
+               d.frp_mw, d.confidence, d.daynight,
+               ROW_NUMBER() OVER (PARTITION BY a.area_id ORDER BY d.frp_mw DESC) AS intensity_rank
+          FROM dbo.monitoring_areas a
+          JOIN dbo.fire_detections d ON a.boundary.STIntersects(d.location) = 1
+         WHERE a.is_active = 1 AND d.frp_mw IS NOT NULL AND d.detection_type = &#x27;0&#x27;) t
+ WHERE intensity_rank &lt;= 3
+ ORDER BY area_name, intensity_rank;</code></pre>
+
+<p class='result'>Result: 31 rows (226 ms); first 8 shown.</p>
+
+<table class="data small"><thead><tr><th>area_name</th><th>intensity_rank</th><th>observed_at</th><th>latitude</th><th>longitude</th><th>frp_mw</th><th>confidence</th><th>daynight</th></tr></thead><tbody><tr><td>Ankara City Centre (control)</td><td>1</td><td>2024-07-17 10:18:00</td><td>39.91333</td><td>32.77906</td><td>5.5400</td><td>n</td><td>D</td></tr><tr><td>Ankara City Centre (control)</td><td>2</td><td>2024-08-02 10:18:00</td><td>39.95218</td><td>32.87743</td><td>3.1600</td><td>n</td><td>D</td></tr><tr><td>Antalya–Manavgat Coast</td><td>1</td><td>2024-08-16 23:16:00</td><td>36.94917</td><td>31.36174</td><td>1.6800</td><td>n</td><td>N</td></tr><tr><td>Antalya–Manavgat Coast</td><td>2</td><td>2024-08-16 23:16:00</td><td>36.94482</td><td>31.36149</td><td>1.6800</td><td>n</td><td>N</td></tr><tr><td>Aydın–Muğla Uplands</td><td>1</td><td>2024-08-18 11:59:00</td><td>37.40418</td><td>28.13776</td><td>458.6700</td><td>h</td><td>D</td></tr><tr><td>Aydın–Muğla Uplands</td><td>2</td><td>2024-08-18 11:59:00</td><td>37.40397</td><td>28.13220</td><td>458.6700</td><td>l</td><td>D</td></tr><tr><td>Aydın–Muğla Uplands</td><td>3</td><td>2024-08-18 11:59:00</td><td>37.41027</td><td>28.13851</td><td>458.6700</td><td>h</td><td>D</td></tr><tr><td>Bolu–Göynük Forests</td><td>1</td><td>2024-08-15 11:15:00</td><td>40.37548</td><td>30.94425</td><td>429.5500</td><td>l</td><td>D</td></tr></tbody></table>
+
+<h2>Q5. Analyst workload and review performance (JOINs + window)</h2>
+<p class='question'><b>Business question:</b> How many cases does each analyst hold, how fast do they claim them, and who has overdue cases?&quot;  Uses the Conger view v_review_case_aging. Techniques: LEFT JOIN, GROUP BY, AVG, correlated subquery, DENSE_RANK() OVER, view reuse</p>
+
+<p class='tech'><b>Techniques:</b> JOINs + window</p>
+
+<pre><code>SELECT u.full_name                                                  AS analyst,
+       COUNT(c.case_id)                                             AS cases_assigned,
+       SUM(CASE WHEN c.status = &#x27;IN_REVIEW&#x27; THEN 1 ELSE 0 END)      AS in_review,
+       SUM(CASE WHEN c.status = &#x27;CLOSED&#x27;    THEN 1 ELSE 0 END)      AS closed,
+       CAST(AVG(CAST(v.hours_to_claim AS DECIMAL(10,2))) AS DECIMAL(8,1)) AS avg_hours_to_claim,
+       COALESCE(SUM(CAST(v.is_overdue AS INT)), 0)                  AS overdue_cases,
+       (SELECT COUNT(*) FROM dbo.case_notes n WHERE n.author_id = u.user_id) AS notes_written,
+       DENSE_RANK() OVER (ORDER BY COUNT(c.case_id) DESC)           AS workload_rank
+  FROM dbo.users u
+  LEFT JOIN dbo.review_cases c        ON c.assigned_to = u.user_id
+  LEFT JOIN dbo.v_review_case_aging v ON v.case_id = c.case_id
+ WHERE u.role = &#x27;ANALYST&#x27;
+ GROUP BY u.user_id, u.full_name
+ ORDER BY workload_rank, analyst;</code></pre>
+
+<p class='result'>Result: 5 rows (18 ms); first 5 shown.</p>
+
+<table class="data small"><thead><tr><th>analyst</th><th>cases_assigned</th><th>in_review</th><th>closed</th><th>avg_hours_to_claim</th><th>overdue_cases</th><th>notes_written</th><th>workload_rank</th></tr></thead><tbody><tr><td>Burak Şahin</td><td>2</td><td>1</td><td>1</td><td>3.0</td><td>1</td><td>3</td><td>1</td></tr><tr><td>Kerem Özdemir</td><td>2</td><td>1</td><td>1</td><td>1.0</td><td>1</td><td>5</td><td>1</td></tr><tr><td>Zeynep Arslan</td><td>2</td><td>1</td><td>1</td><td>9.5</td><td>1</td><td>4</td><td>1</td></tr><tr><td>Elif Karaca</td><td>1</td><td>0</td><td>1</td><td>0.0</td><td>1</td><td>4</td><td>2</td></tr><tr><td>Deniz Yurt</td><td>0</td><td>0</td><td>0</td><td></td><td>0</td><td>0</td><td>3</td></tr></tbody></table>
+
+<h2>Q6. Days without any detection per area (recursive CTE)</h2>
+<p class='question'><b>Business question:</b> On which days of August 2024 did an area have no detections at all?&quot; (An empty day is NOT proof that no fire occurred — Lab 1, Scenario 2.) Techniques: recursive CTE calendar, CROSS JOIN, anti-join (NOT EXISTS), STRING_AGG ... WITHIN GROUP</p>
+
+<p class='tech'><b>Techniques:</b> recursive CTE</p>
+
+<pre><code>WITH calendar (day) AS (
+    SELECT CAST(&#x27;2024-08-01&#x27; AS DATE)
+    UNION ALL
+    SELECT DATEADD(DAY, 1, day) FROM calendar WHERE day &lt; &#x27;2024-08-31&#x27;
+)
+SELECT a.name                                                         AS area_name,
+       COUNT(*)                                                       AS empty_days,
+       STRING_AGG(FORMAT(cal.day, &#x27;dd&#x27;), &#x27;,&#x27;) WITHIN GROUP (ORDER BY cal.day) AS empty_dates
+  FROM dbo.monitoring_areas a
+ CROSS JOIN calendar cal
+ WHERE a.is_active = 1
+   AND NOT EXISTS (SELECT 1
+                     FROM dbo.fire_detections d
+                    WHERE d.observed_at &gt;= cal.day
+                      AND d.observed_at &lt;  DATEADD(DAY, 1, cal.day)
+                      AND a.boundary.STIntersects(d.location) = 1)
+ GROUP BY a.area_id, a.name
+ ORDER BY empty_days
+OPTION (MAXRECURSION 31);</code></pre>
+
+<p class='result'>Result: 10 rows (743 ms); first 8 shown.</p>
+
+<table class="data small"><thead><tr><th>area_name</th><th>empty_days</th><th>empty_dates</th></tr></thead><tbody><tr><td>Şanlıurfa–Siverek Farmland</td><td>1</td><td>08</td></tr><tr><td>Çukurova (Adana–Osmaniye)</td><td>2</td><td>02,10</td></tr><tr><td>İzmir Metropolitan Forests</td><td>6</td><td>02,07,08,18,19,23</td></tr><tr><td>Diyarbakır Plain</td><td>6</td><td>02,15,17,20,21,24</td></tr><tr><td>Manisa–Kula</td><td>25</td><td>01,02,03,04,06,07,08,09,10,11,12,13,19,20,21,22,23,24,25,26,27,28,29,30,31</td></tr><tr><td>Bolu–Göynük Forests</td><td>27</td><td>01,02,03,04,05,06,07,08,09,10,11,12,13,14,19,20,21,22,23,24,25,26,27,28,29,30,31</td></tr><tr><td>Aydın–Muğla Uplands</td><td>27</td><td>01,02,03,04,05,07,08,09,10,11,12,13,14,15,19,20,21,22,23,24,25,26,27,28,29,30,31</td></tr><tr><td>Çanakkale Peninsula</td><td>29</td><td>01,02,03,04,05,06,07,08,09,10,11,12,13,14,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31</td></tr></tbody></table>
+
+<h2>Q7. FRP intensity classes per batch (NTILE + CTE)</h2>
+<p class='question'><b>Business question:</b> Split each batch&#x27;s detections into four FRP quartiles; what is the FRP range and night share of each quartile?&quot; Techniques: CTE, NTILE(4) OVER, MIN/MAX per group</p>
+
+<p class='tech'><b>Techniques:</b> NTILE + CTE</p>
+
+<pre><code>WITH q AS (
+    SELECT d.batch_id, d.frp_mw, d.daynight,
+           NTILE(4) OVER (PARTITION BY d.batch_id ORDER BY d.frp_mw) AS frp_quartile
+      FROM dbo.fire_detections d
+     WHERE d.frp_mw IS NOT NULL AND d.detection_type = &#x27;0&#x27;
+)
+SELECT batch_id, frp_quartile,
+       COUNT(*)    AS detections,
+       MIN(frp_mw) AS min_frp,
+       MAX(frp_mw) AS max_frp,
+       CAST(100.0 * SUM(CASE WHEN daynight = &#x27;N&#x27; THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL(5,1)) AS night_pct
+  FROM q
+ GROUP BY batch_id, frp_quartile
+ ORDER BY batch_id, frp_quartile;</code></pre>
+
+<p class='result'>Result: 8 rows (29 ms); first 8 shown.</p>
+
+<table class="data small"><thead><tr><th>batch_id</th><th>frp_quartile</th><th>detections</th><th>min_frp</th><th>max_frp</th><th>night_pct</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>576</td><td>0.2000</td><td>1.5900</td><td>97.7</td></tr><tr><td>1</td><td>2</td><td>576</td><td>1.6000</td><td>3.9600</td><td>75.3</td></tr><tr><td>1</td><td>3</td><td>576</td><td>3.9600</td><td>9.2300</td><td>30.6</td></tr><tr><td>1</td><td>4</td><td>576</td><td>9.2400</td><td>229.6800</td><td>7.5</td></tr><tr><td>2</td><td>1</td><td>1552</td><td>0.0000</td><td>1.7400</td><td>95.5</td></tr><tr><td>2</td><td>2</td><td>1552</td><td>1.7400</td><td>4.3300</td><td>58.5</td></tr><tr><td>2</td><td>3</td><td>1552</td><td>4.3300</td><td>9.4200</td><td>20.1</td></tr><tr><td>2</td><td>4</td><td>1551</td><td>9.4200</td><td>458.6700</td><td>8.1</td></tr></tbody></table>
+
+<h2>Q8. Dashboard KPIs from the Conger views (no stored totals, BR-16)</h2>
+<p class='question'><b>Business question:</b> </p>
+
+<p class='tech'><b>Techniques:</b> no stored totals, BR-16</p>
+
+<pre><code>SELECT TOP (10)
+       analysis_run_id, area_name, satellite, start_at, end_at,
+       confidence_filter, daynight_filter, detection_count, vegetation_count,
+       avg_frp_mw, max_frp_mw, night_pct
+  FROM dbo.v_analysis_run_summary
+ WHERE status = &#x27;COMPLETED&#x27;
+ ORDER BY detection_count DESC;</code></pre>
+
+<p class='result'>Result: 10 rows (393 ms); first 8 shown.</p>
+
+<table class="data small"><thead><tr><th>analysis_run_id</th><th>area_name</th><th>satellite</th><th>start_at</th><th>end_at</th><th>confidence_filter</th><th>daynight_filter</th><th>detection_count</th><th>vegetation_count</th><th>avg_frp_mw</th><th>max_frp_mw</th><th>night_pct</th></tr></thead><tbody><tr><td>1</td><td>Muş Plain</td><td>SNPP</td><td>2024-08-01 00:00:00</td><td>2024-09-01 00:00:00</td><td>ALL</td><td>ALL</td><td>946</td><td>946</td><td>8.29</td><td>78.4500</td><td>63.1</td></tr><tr><td>2</td><td>Muş Plain</td><td>SNPP</td><td>2024-08-01 00:00:00</td><td>2024-09-01 00:00:00</td><td>ALL</td><td>N</td><td>597</td><td>597</td><td>3.38</td><td>33.2200</td><td>100.0</td></tr><tr><td>6</td><td>Çukurova (Adana–Osmaniye)</td><td>SNPP</td><td>2024-08-01 00:00:00</td><td>2024-09-01 00:00:00</td><td>NOMINAL_HIGH</td><td>ALL</td><td>457</td><td>415</td><td>6.25</td><td>77.0900</td><td>12.9</td></tr><tr><td>10</td><td>Şanlıurfa–Siverek Farmland</td><td>SNPP</td><td>2024-07-01 00:00:00</td><td>2024-08-01 00:00:00</td><td>ALL</td><td>ALL</td><td>326</td><td>326</td><td>9.55</td><td>120.8300</td><td>59.8</td></tr><tr><td>4</td><td>Aydın–Muğla Uplands</td><td>SNPP</td><td>2024-08-01 00:00:00</td><td>2024-09-01 00:00:00</td><td>ALL</td><td>ALL</td><td>279</td><td>279</td><td>30.73</td><td>458.6700</td><td>73.1</td></tr><tr><td>8</td><td>İzmir Metropolitan Forests</td><td>SNPP</td><td>2024-08-01 00:00:00</td><td>2024-09-01 00:00:00</td><td>ALL</td><td>ALL</td><td>183</td><td>141</td><td>11.85</td><td>168.3200</td><td>62.8</td></tr><tr><td>14</td><td>Manisa–Kula</td><td>SNPP</td><td>2024-08-01 00:00:00</td><td>2024-09-01 00:00:00</td><td>ALL</td><td>ALL</td><td>176</td><td>176</td><td>5.20</td><td>119.5300</td><td>87.5</td></tr><tr><td>16</td><td>Bolu–Göynük Forests</td><td>SNPP</td><td>2024-08-01 00:00:00</td><td>2024-09-01 00:00:00</td><td>ALL</td><td>ALL</td><td>142</td><td>142</td><td>29.56</td><td>429.5500</td><td>70.4</td></tr></tbody></table>
+
+<h1>8. Concurrency and race-condition control</h1>
+<p><strong>The race.</strong> Two analysts open the same OPEN case and press <em>Claim</em> at the same moment. Without
+locking, both read <code>status = 'OPEN'</code>, both write their own name, and the second write silently
+overwrites the first (<em>lost update</em>). BR-12 requires exactly one owner.</p>
+<p><strong>The control.</strong> SQL Server's equivalent of InnoDB's <code>SELECT … FOR UPDATE</code> is the table hint
+<code>WITH (UPDLOCK, HOLDLOCK, ROWLOCK)</code> inside a transaction: the row is update-locked until
+<code>COMMIT</code>/<code>ROLLBACK</code>, so a second locking read <strong>waits</strong>. The application calls the procedure
+below; the bare two-window version is at the end of <code>sql/03_business_queries.sql</code>.</p>
+<pre><code class="language-sql">CREATE PROCEDURE dbo.sp_claim_review_case @case_id BIGINT, @user_id BIGINT AS
+BEGIN
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        -- shared lock on the analyst row: an admin cannot demote them meanwhile
+        SELECT @role = role, @active = is_active
+          FROM dbo.users WITH (HOLDLOCK, ROWLOCK) WHERE user_id = @user_id;
+        IF @role IS NULL OR @role &lt;&gt; 'ANALYST' OR @active = 0
+            THROW 50012, 'BR-12: only an active ANALYST can claim a case.', 1;
+        -- update lock on the case row = SELECT ... FOR UPDATE
+        SELECT @status = status, @assigned = assigned_to
+          FROM dbo.review_cases WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE case_id = @case_id;
+        IF @status &lt;&gt; 'OPEN' OR @assigned IS NOT NULL
+            THROW 50012, 'BR-12: the case has already been claimed.', 1;
+        UPDATE dbo.review_cases
+           SET assigned_to = @user_id, assigned_at = SYSUTCDATETIME(), status = 'IN_REVIEW'
+         WHERE case_id = @case_id AND status = 'OPEN' AND assigned_to IS NULL;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT &gt; 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;   -- (variable declarations omitted here; full text in 01_schema_ddl.sql)
+</code></pre>
+<p><strong>Evidence.</strong> Two independent database sessions (A = analyst 3, B = analyst 5) were run against
+case 8 from a script; the timestamps show B <strong>blocked for three seconds</strong> until A committed, then
+saw the committed state and its claim affected <strong>0 rows</strong>:</p>
+<pre class='log'><code>  0.00s  A: BEGIN TRAN; SELECT ... FROM review_cases WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE case_id = 8
+  0.00s  A: reads status = OPEN, assigned_to = None  (row is now update-locked)
+  0.00s  B: BEGIN TRAN; same locking SELECT on case_id = 8 ... (waiting)
+  3.01s  A: UPDATE ... SET status = &#x27;IN_REVIEW&#x27;, assigned_to = 3 -&gt; 1 row(s) affected
+  3.01s  A: COMMIT (lock released)
+  3.01s  B: unblocked after 3.0 s; reads status = IN_REVIEW, assigned_to = 3
+  3.04s  B: UPDATE ... WHERE status = &#x27;OPEN&#x27; -&gt; 0 row(s) affected: claim rejected
+  3.04s  B: ROLLBACK</code></pre>
+
+<p>In the application the same situation ends with the message <em>"SQL Server error 50012: BR-12: the
+case has already been claimed."</em> (Screen 13). If the wait is too long, <code>SET LOCK_TIMEOUT</code> makes the
+waiting session fail with error 1222; if two sessions wait on each other, SQL Server chooses a
+deadlock victim and rolls it back with error 1205. The same locking pattern protects gapless case
+numbering (section 10) and the BR-05 overlap check (the satellite row is locked while a batch is
+published).</p>
+<h1>9. Traceability matrix (BR-01 … BR-18)</h1>
+<p>Every rule from Lab 1 (BR-01 to BR-16), plus the two rules Lab 3 adds (BR-17, BR-18), is
+mapped to the exact objects in <code>sql/01_schema_ddl.sql</code> that enforce it. The last column names
+the test in <code>sql/04_rule_tests.sql</code> that proves each rule and the error SQL Server raises.
+The script runs every test inside a transaction that is rolled back; the latest run reported
+<strong>39 tests, 39 passed, 0 failed</strong>.</p>
+<p>When a business rule is violated, a trigger or procedure raises <strong>error 500xx</strong> with
+<code>THROW</code>, where <code>xx</code> is the rule number (BR-12 → <strong>50012</strong>), and the message starts with the
+rule, for example <code>BR-12: the case has already been claimed.</code> The other error numbers are:</p>
+<ul>
+<li><strong>2627</strong>: duplicate value on a PRIMARY KEY or UNIQUE constraint;</li>
+<li><strong>2601</strong>: duplicate value in a unique index (our filtered indexes);</li>
+<li><strong>547</strong>: a FOREIGN KEY or CHECK constraint failed: a referenced parent cannot be deleted
+  (REFERENCE constraint), a child points to a missing parent (FOREIGN KEY constraint), or a
+  value breaks a CHECK constraint;</li>
+<li><strong>515</strong>: NULL in a NOT NULL column.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Requirement (short form)</th>
+<th>Tables · columns</th>
+<th>Declarative constraints</th>
+<th>Triggers / procedures / views</th>
+<th>Test → expected error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BR-01</strong> Access control</td>
+<td>ADMIN imports data and manages accounts. ADMIN and ANALYST create areas and analyses. Only an ANALYST opens, claims, annotates or closes reviews. VIEWER is read-only.</td>
+<td><code>users.role</code>, <code>users.is_active</code></td>
+<td><code>ck_users_role</code>, default <code>role = 'VIEWER'</code></td>
+<td><code>trg_import_batches_ai</code>, <code>trg_monitoring_areas_ai</code>, <code>trg_analysis_runs_ai</code>, <code>trg_review_cases_ii</code>, <code>sp_claim_review_case</code>. The app also checks roles on every screen and runs as the restricted user <code>wildfire_app</code>.</td>
+<td>T06, T17, T22, T27 → <strong>50001</strong> / 50012</td>
+</tr>
+<tr>
+<td><strong>BR-02</strong> Source and study scope</td>
+<td>Each batch has one satellite, product, version and interval. Each observation lies inside the batch interval and inside the Türkiye boundary.</td>
+<td><code>import_batches.satellite_id</code>, <code>.product_code</code>, <code>.product_version</code>, <code>.coverage_*</code>; <code>fire_detections.location</code>; function <code>turkiye_boundary()</code></td>
+<td><code>fk_import_batches_satellite</code>, NOT NULL metadata, <code>ck_import_batches_coverage</code>, <code>ck_fire_detections_point</code>, <code>ck_fire_detections_srid</code></td>
+<td><code>trg_fire_detections_ai</code> checks the interval and <code>turkiye_boundary().STIntersects(location)</code>. <code>trg_import_batches_au</code> makes the metadata immutable.</td>
+<td>T11 (point in Germany), T12 (time outside coverage) → <strong>50002</strong></td>
+</tr>
+<tr>
+<td><strong>BR-03</strong> Duplicate prevention</td>
+<td>The same file content cannot create a second active batch. An exact duplicate row is stored only once per batch.</td>
+<td><code>import_batches.file_sha256</code>; <code>fire_detections.source_row_hash</code></td>
+<td>filtered unique index <code>uq_import_batches_active_hash</code> (<code>WHERE status IN ('PENDING','VALIDATING','COMPLETED')</code>), <code>uq_fire_detections_hash</code>, <code>ck_import_batches_sha256</code></td>
+<td>—</td>
+<td>T07: same SHA-256 again → <strong>2601</strong></td>
+</tr>
+<tr>
+<td><strong>BR-04</strong> Import publication</td>
+<td>Allowed transitions: PENDING→VALIDATING/FAILED and VALIDATING→COMPLETED/FAILED. A batch becomes COMPLETED only with ≥ 1 detection. Observations of a COMPLETED batch are read-only.</td>
+<td><code>import_batches.status</code>, <code>.completed_at</code>; <code>fire_detections</code></td>
+<td><code>ck_import_batches_status</code>, <code>ck_import_batches_completed</code></td>
+<td><code>trg_import_batches_ai</code> (must start PENDING), <code>trg_import_batches_au</code> (transitions, ≥ 1 row), <code>trg_fire_detections_ai</code> (only while VALIDATING), <code>trg_fire_detections_au</code> and <code>trg_fire_detections_ad</code> (read-only)</td>
+<td>T08, T09, T10 → <strong>50004</strong>; T14 (valid lifecycle) → no error</td>
+</tr>
+<tr>
+<td><strong>BR-05</strong> Non-overlapping imports</td>
+<td>COMPLETED batches of the same satellite, product and version must not overlap in time. Adjacent intervals are allowed.</td>
+<td><code>import_batches.coverage_start</code>, <code>.coverage_end</code>, <code>.satellite_id</code>, <code>.product_*</code></td>
+<td>—</td>
+<td><code>trg_import_batches_au</code>: locks the <code>satellites</code> row <code>WITH (UPDLOCK, HOLDLOCK)</code>, then tests <code>b.start &lt; new.end AND new.start &lt; b.end</code></td>
+<td>T13: completing a batch for 10–20 Aug 2024 → <strong>50005</strong> (seed batch 3 is FAILED for the same reason)</td>
+</tr>
+<tr>
+<td><strong>BR-06</strong> Valid observation values</td>
+<td>Time and location are required. Coordinates are within bounds. Confidence ∈ {l, n, h}; day/night ∈ {D, N}. FRP is NULL or ≥ 0.</td>
+<td><code>fire_detections.*</code></td>
+<td>NOT NULL, <code>ck_fire_detections_point</code>, <code>_srid</code>, <code>_confidence</code>, <code>_daynight</code>, <code>_frp</code>, <code>_type</code>, <code>_row_number</code>, <code>_row_hash</code></td>
+<td>—</td>
+<td>T38: <code>confidence = 'x'</code> → <strong>547</strong> (CHECK)</td>
+</tr>
+<tr>
+<td><strong>BR-07</strong> Valid monitoring areas</td>
+<td>The name is not empty. The polygon is a valid WGS84 polygon inside the study boundary.</td>
+<td><code>monitoring_areas.name</code>, <code>.boundary</code></td>
+<td><code>ck_monitoring_areas_name</code>, <code>_valid</code> (<code>STIsValid</code>), <code>_srid</code>, <code>_type</code> (Polygon), <code>_size</code> (ring orientation)</td>
+<td><code>trg_monitoring_areas_ai</code> and <code>trg_monitoring_areas_au</code> (<code>STWithin</code> the active boundary)</td>
+<td>T15: a polygon over Bavaria → <strong>50007</strong></td>
+</tr>
+<tr>
+<td><strong>BR-08</strong> Valid analysis request</td>
+<td>The analysis uses a COMPLETED batch and an active area. Start &lt; end, and the interval lies inside the batch coverage. Time filters are <code>[start, end)</code>, and points on the area boundary are included.</td>
+<td><code>analysis_runs.batch_id</code>, <code>.area_id</code>, <code>.start_at</code>, <code>.end_at</code></td>
+<td><code>fk_analysis_runs_batch</code>, <code>fk_analysis_runs_area</code>, <code>ck_analysis_runs_interval</code></td>
+<td><code>trg_analysis_runs_ai</code> (reads the batch <code>WITH (HOLDLOCK)</code>). The <code>[start, end)</code> and <code>STIntersects</code> predicates are the same in <code>fn_run_match_count</code> and <code>v_analysis_run_summary</code>.</td>
+<td>T18 (FAILED batch), T19 (inactive area), T20 (interval outside coverage) → <strong>50008</strong></td>
+</tr>
+<tr>
+<td><strong>BR-09</strong> Stable analysis definition</td>
+<td>The batch, area, dates and filters of a submitted analysis cannot change. The geometry of a referenced area cannot change.</td>
+<td><code>analysis_runs.*</code>, <code>monitoring_areas.boundary</code></td>
+<td>—</td>
+<td><code>trg_analysis_runs_au</code> (frozen parameters), <code>trg_monitoring_areas_au</code> (geometry frozen once referenced, <code>STEquals</code>)</td>
+<td>T39 (<code>end_at</code> changed), T16 (area 1 geometry changed) → <strong>50009</strong></td>
+</tr>
+<tr>
+<td><strong>BR-10</strong> Analysis lifecycle</td>
+<td>Allowed transitions: PENDING→RUNNING/FAILED and RUNNING→COMPLETED/FAILED. Terminal states are final, and <code>finished_at</code> is required in them.</td>
+<td><code>analysis_runs.status</code>, <code>.finished_at</code></td>
+<td><code>ck_analysis_runs_status</code>, <code>ck_analysis_runs_finished</code></td>
+<td><code>trg_analysis_runs_ai</code>, <code>trg_analysis_runs_au</code></td>
+<td>T21: run 1 COMPLETED → RUNNING → <strong>50010</strong></td>
+</tr>
+<tr>
+<td><strong>BR-11</strong> Review eligibility</td>
+<td>A review needs a COMPLETED analysis with ≥ 1 matching detection. Each analysis has at most one review, and a new review is OPEN and unassigned.</td>
+<td><code>review_cases.analysis_run_id</code></td>
+<td><code>uq_review_cases_run</code>, <code>fk_review_cases_run</code>, <code>ck_review_cases_state</code></td>
+<td><code>trg_review_cases_ii</code> + <code>fn_run_match_count</code></td>
+<td>T23: case on run 21 (0 matches) → <strong>50011</strong>; T24: second case on run 1 → <strong>2627</strong></td>
+</tr>
+<tr>
+<td><strong>BR-12</strong> Exclusive assignment</td>
+<td>Only an OPEN, unassigned case can be claimed. The assignee, the assignment time and IN_REVIEW are set atomically. Concurrent claims cannot both succeed.</td>
+<td><code>review_cases.assigned_to</code>, <code>.assigned_at</code>, <code>.status</code></td>
+<td><code>fk_review_cases_assignee</code>, <code>ck_review_cases_state</code></td>
+<td><strong><code>sp_claim_review_case</code></strong>: <code>WITH (HOLDLOCK)</code> on the user row and <code>WITH (UPDLOCK, HOLDLOCK, ROWLOCK)</code> on the case row (SQL Server's <code>SELECT … FOR UPDATE</code>), then a conditional UPDATE checked with <code>@@ROWCOUNT</code>. <code>trg_review_cases_au</code> freezes the assignee.</td>
+<td>T26 (already claimed), T27 (VIEWER) → <strong>50012</strong>; T28 → claim succeeds; two-window demo in <code>sql/03</code></td>
+</tr>
+<tr>
+<td><strong>BR-13</strong> Review closure</td>
+<td>OPEN → IN_REVIEW → CLOSED. Only the assignee may close a case. Closing needs an outcome and a reason. A CLOSED case never reopens.</td>
+<td><code>review_cases.status</code>, <code>.outcome</code>, <code>.closure_reason</code>, <code>.closed_at</code></td>
+<td><code>ck_review_cases_status</code>, <code>ck_review_cases_outcome</code>, <code>ck_review_cases_state</code>, <code>ck_review_cases_closed_after</code></td>
+<td><code>trg_review_cases_au</code> (transitions, CLOSED is final), <strong><code>sp_close_review_case</code></strong> (actor = assignee)</td>
+<td>T29 (reopen), T30 (another analyst closes case 5) → <strong>50013</strong>; T31 → closed</td>
+</tr>
+<tr>
+<td><strong>BR-14</strong> Review notes</td>
+<td>Only the assignee may add a note, and only while IN_REVIEW. Notes are append-only and never change the observations.</td>
+<td><code>case_notes.*</code></td>
+<td><code>ck_case_notes_text</code>, <code>fk_case_notes_case</code>, <code>fk_case_notes_author</code></td>
+<td><code>trg_case_notes_ai</code>, <code>trg_case_notes_aud</code></td>
+<td>T32 (non-assignee note), T33 (note edited) → <strong>50014</strong></td>
+</tr>
+<tr>
+<td><strong>BR-15</strong> Historical preservation</td>
+<td>Referenced rows are never deleted; users and areas are deactivated instead. An analyst with an IN_REVIEW case keeps their role and active status.</td>
+<td>all foreign-key columns, <code>users.is_active</code>, <code>monitoring_areas.is_active</code></td>
+<td>Every FK is <code>ON DELETE NO ACTION ON UPDATE NO ACTION</code></td>
+<td><code>trg_users_au</code>, <code>trg_review_cases_ad</code>, immutable-field checks in each <code>_au</code> trigger</td>
+<td>T02: delete user 3 → <strong>547</strong>; T34 (delete a case), T35 (deactivate analyst 4 who holds case 5) → <strong>50015</strong></td>
+</tr>
+<tr>
+<td><strong>BR-16</strong> Derived values</td>
+<td>Totals, averages, percentages and counts are always computed, never stored.</td>
+<td>— (no aggregate columns exist)</td>
+<td>—</td>
+<td><code>v_analysis_run_summary</code>, <code>v_batch_statistics</code>, <code>v_daily_detections</code>, <code>v_review_case_aging</code></td>
+<td><code>SELECT name FROM sys.columns WHERE name LIKE '%count%' OR name LIKE 'avg%'</code> returns only view columns</td>
+</tr>
+<tr>
+<td><strong>BR-17</strong> Gapless document numbering <em>(Lab 3)</em></td>
+<td>Every review case gets a sequential legal number with no gaps, even after a failed or rolled-back insert.</td>
+<td><code>review_cases.case_id</code> (not an IDENTITY); label <code>RC-000001</code> derived in <code>v_review_case_aging</code></td>
+<td><code>pk_review_cases</code>, <code>ck_review_cases_id</code></td>
+<td><code>trg_review_cases_ii</code> (INSTEAD OF INSERT) assigns <code>MAX(case_id) + 1</code> under <code>WITH (UPDLOCK, HOLDLOCK)</code> in the same transaction</td>
+<td>T25: new case gets case_id 11 (RC-000011); after the rollback the last case_id is still 10 (no gap)</td>
+</tr>
+<tr>
+<td><strong>BR-18</strong> KVKK / GDPR personal data <em>(Lab 3)</em></td>
+<td>Non-admin screens see masked names and e-mails. The right to erasure anonymizes the user and keeps referential history.</td>
+<td><code>users.full_name</code>, <code>.email</code>, <code>.password_hash</code></td>
+<td><code>ck_users_email_lower</code>, <code>uq_users_email</code></td>
+<td><code>v_users_masked</code>, <code>sp_anonymize_user</code></td>
+<td>T36: user 12 anonymized, <code>user_id</code> kept; <code>SELECT * FROM v_users_masked</code> → <code>S*** A***</code>, <code>se***@wildfire-demo.test</code></td>
+</tr>
+</tbody>
+</table>
+<p>General integrity tests: T01 duplicate e-mail → <strong>2627</strong>; T03 note for a missing case → <strong>547</strong>;
+T04 unknown role → <strong>547</strong>; T05 user without a name → <strong>515</strong>; T37 a location that is not a
+point → <strong>547</strong>.</p>
+<h2>Coverage check</h2>
+<table>
+<thead>
+<tr>
+<th>Object type</th>
+<th>Count</th>
+<th>Every object is referenced by at least one rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tables</td>
+<td>8 (same as the Lab 2 ERD)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Named CHECK constraints</td>
+<td>40</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Foreign keys</td>
+<td>12</td>
+<td>✅ (BR-15)</td>
+</tr>
+<tr>
+<td>Filtered unique indexes</td>
+<td>1</td>
+<td>✅ (BR-03)</td>
+</tr>
+<tr>
+<td>Triggers</td>
+<td>15 (14 AFTER, 1 INSTEAD OF)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Procedures and functions</td>
+<td>3 + 2 (<code>fn_run_match_count</code>, <code>turkiye_boundary</code>)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Views</td>
+<td>5</td>
+<td>✅ (BR-16, BR-18)</td>
+</tr>
+</tbody>
+</table>
+<h2>Out of scope: rules the database cannot enforce</h2>
+<ul>
+<li><strong>Password strength and authentication</strong> are handled by the application, which stores only a
+  PBKDF2 hash. The database only checks that the hash has a sane length.</li>
+<li><strong>Who is the "current user"?</strong> The application connects through one restricted database
+  user (<code>wildfire_app</code>). The procedures therefore receive the user ID explicitly
+  (<code>@user_id</code>), and the application passes the authenticated user, never one the client chose.</li>
+</ul>
+<h1>10. Legal compliance: KVKK masking and gapless numbering</h1>
+<p><strong>KVKK / GDPR personal data (BR-18).</strong> Our system stores no TCKN or card numbers; the personal
+data are user names and e-mail addresses. Two mechanisms protect them:</p>
+<ul>
+<li><strong>Masking.</strong> Non-admin screens read <code>v_users_masked</code> instead of <code>users</code>: "Elif Karaca" becomes
+  <code>E*** K***</code>, <code>elif.karaca@…</code> becomes <code>el***@…</code>. The masking is done by the database, so the
+  application never receives the clear values (Screen 14).</li>
+<li><strong>Right to erasure.</strong> <code>sp_anonymize_user</code> replaces the name, e-mail and password hash of a user
+  and deactivates the account, but keeps <code>user_id</code>, so the history of imports, analyses and
+  reviews survives (BR-15). Test T36 proves it.</li>
+</ul>
+<p><strong>Gapless legal numbering (BR-17).</strong> Every review case is a numbered record that must have no
+gaps. <code>IDENTITY</code> cannot guarantee that (a rolled-back insert consumes a value). Therefore
+<code>review_cases.case_id</code> is <strong>not</strong> an IDENTITY: the <code>INSTEAD OF INSERT</code> trigger
+<code>trg_review_cases_ii</code> reads <code>MAX(case_id)</code> <code>WITH (UPDLOCK, HOLDLOCK)</code>, which locks the range until
+the transaction ends, and inserts <code>MAX + 1</code>. Concurrent inserts queue on that lock; a failed
+insert rolls back and uses no number. The display label <code>RC-000001</code> is derived in the view, not
+stored (Conger). Test T25 shows that a new case gets number 11 (<code>RC-000011</code>) and that after the
+rollback the last number is still 10.</p>
+<pre><code class="language-sql">DECLARE @last BIGINT;
+SELECT @last = ISNULL(MAX(case_id), 0)
+  FROM dbo.review_cases WITH (UPDLOCK, HOLDLOCK);
+INSERT INTO dbo.review_cases (case_id, analysis_run_id, opened_by, title, ...)
+SELECT @last + ROW_NUMBER() OVER (ORDER BY i.created_at, i.analysis_run_id), i.analysis_run_id, ...
+  FROM inserted i;
+</code></pre>
+<h1>11. Interactive application: CRUD, error handling, dashboard</h1>
+<p><strong>Architecture.</strong> A Streamlit web client (<code>app/</code>) connected to the live SQL Server database —
+no mock data. <code>app/db.py</code> connects with SQLAlchemy + pyodbc (ODBC Driver 18) and immediately
+switches to the restricted user with <code>EXECUTE AS USER = 'wildfire_app'</code>, which may read the
+schema and change only what its role allows (no DROP/ALTER, no UPDATE/DELETE on detections or
+notes). <code>app/firms_import.py</code> implements the CSV import; <code>app/app.py</code> contains the seven screens.
+Every button sends one SQL statement or one stored-procedure call; the database decides whether
+the change is allowed.</p>
+<p><strong>Complete CRUD lifecycle</strong></p>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Create</th>
+<th>Read</th>
+<th>Update</th>
+<th>Delete / Archive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Import batches</td>
+<td>Upload CSV → PENDING → VALIDATING → COMPLETED (one transaction)</td>
+<td>list + validation report</td>
+<td>status lifecycle (BR-04)</td>
+<td>— (history is kept, BR-15)</td>
+</tr>
+<tr>
+<td>Monitoring areas</td>
+<td>rectangle → <code>geography</code> polygon</td>
+<td>list</td>
+<td>rename</td>
+<td>archive (<code>is_active = 0</code>) or delete if unused</td>
+</tr>
+<tr>
+<td>Analyses</td>
+<td>file × area × filters</td>
+<td>list + map of matching detections</td>
+<td>PENDING → RUNNING → COMPLETED</td>
+<td>— (frozen, BR-09)</td>
+</tr>
+<tr>
+<td>Review cases / notes</td>
+<td>open case; add note</td>
+<td>list, notes, aging</td>
+<td>claim (procedure, row lock); close (procedure)</td>
+<td>— (BR-15)</td>
+</tr>
+<tr>
+<td>Users</td>
+<td>create (PBKDF2 password hash)</td>
+<td>full list (ADMIN) / masked (others)</td>
+<td>deactivate</td>
+<td>delete if unused; anonymize (KVKK)</td>
+</tr>
+<tr>
+<td>Satellites</td>
+<td>add</td>
+<td>list with file counts</td>
+<td>—</td>
+<td>delete if unused</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Database exception handling.</strong> <code>db.friendly_error()</code> reads the native SQL Server error number
+and turns it into a short message, without crashing the page:</p>
+<table>
+<thead>
+<tr>
+<th>SQL Server error</th>
+<th>Meaning shown to the user</th>
+<th>Screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2601 / 2627</td>
+<td>"This value already exists (duplicate)."</td>
+<td>4, 8</td>
+</tr>
+<tr>
+<td>547 (REFERENCE)</td>
+<td>"This record is still used by other records, so it cannot be deleted. Deactivate or archive it instead."</td>
+<td>6, 9</td>
+</tr>
+<tr>
+<td>547 (FOREIGN KEY / CHECK)</td>
+<td>"The referenced record does not exist." / "A value breaks a database rule (CHECK constraint)."</td>
+<td>—</td>
+</tr>
+<tr>
+<td>515</td>
+<td>"A required field is empty."</td>
+<td>—</td>
+</tr>
+<tr>
+<td>229</td>
+<td>"The application account is not allowed to do this."</td>
+<td>—</td>
+</tr>
+<tr>
+<td>500xx</td>
+<td>the business-rule message itself, e.g. "BR-12: the case has already been claimed."</td>
+<td>7, 13</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Screens</strong> (light theme; demo accounts with test passwords)</p>
+<figure class="screen"><img src="../docs/screenshots/01_login.png"><figcaption>Screen 1 — Login page (passwords are PBKDF2 hashes in <code>users.password_hash</code>).</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/02_dashboard.png"><figcaption>Screen 2 — Live dashboard: KPIs and charts read from the Conger views; 22.2 % of detections are static sources.</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/03_import_success.png"><figcaption>Screen 3 — <b>Create</b> — importing the July 2025 FIRMS file: 5,469 rows validated and published in one transaction.</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/04_import_duplicate_2601.png"><figcaption>Screen 4 — The 2024-08 file uploaded again → <b>error 2601</b> from the filtered unique index on the SHA-256 (BR-03).</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/05_area_update.png"><figcaption>Screen 5 — <b>Update</b> — a monitoring area renamed.</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/06_area_delete_547.png"><figcaption>Screen 6 — <b>Delete</b> of an area used by analyses → <b>error 547</b> (REFERENCE constraint); archive instead.</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/07_area_outside_50007.png"><figcaption>Screen 7 — An area drawn over Bavaria → <b>error 50007</b>: BR-07, outside <code>turkiye_boundary()</code>.</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/08_satellite_duplicate_2627.png"><figcaption>Screen 8 — Adding satellite code SNPP twice → <b>error 2627</b> (UNIQUE constraint).</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/09_satellite_delete_547.png"><figcaption>Screen 9 — Deleting satellite SNPP, used by imported files → <b>error 547</b>.</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/10_users_admin.png"><figcaption>Screen 10 — Users as ADMIN: full data; create, deactivate, delete, anonymize (KVKK).</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/11_analyses_map.png"><figcaption>Screen 11 — Analyses: every count comes from <code>v_analysis_run_summary</code> (nothing stored); below the table the page maps the matching detections.</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/12_case_claim_ok.png"><figcaption>Screen 12 — An analyst claims an OPEN case through <code>sp_claim_review_case</code> (row lock).</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/13_case_claim_50012.png"><figcaption>Screen 13 — Claiming the same case again → <b>error 50012</b> (BR-12).</figcaption></figure>
+<figure class="screen"><img src="../docs/screenshots/14_users_viewer_masked.png"><figcaption>Screen 14 — Users as VIEWER: names and e-mails masked by <code>v_users_masked</code> (BR-18).</figcaption></figure>
+
+<h1>12. AI final system audit</h1>
+<p><strong>Method.</strong> The complete final DDL (<code>sql/01_schema_ddl.sql</code>, 8 tables, 15 triggers, 3 procedures,
+2 functions, 5 views) was given to a large language model with the prompt below.
+Model: <strong>Claude Opus 5.5</strong> (Anthropic), 9 December 2026. The answer is summarised faithfully;
+our squad's response follows in section 13.</p>
+<blockquote>
+<p><em>You are a senior database architect reviewing a university final project. Below is the
+complete Microsoft SQL Server (T-SQL) DDL of a wildfire-detection analytics system (NASA FIRMS
+data, Türkiye). Evaluate it critically and list: (1) architectural strengths; (2) weaknesses,
+risks and performance bottlenecks; (3) concrete improvements, ranked by impact. Be specific:
+name tables, columns, constraints and triggers.</em></p>
+</blockquote>
+<h2>12.1 Architectural strengths (pros)</h2>
+<ol>
+<li><strong>Rules live in the database.</strong> Every business rule is enforced by a constraint, trigger or
+   procedure, and the error number encodes the rule (<code>THROW 500xx</code> ↔ BR-xx). A direct SQL
+   client cannot bypass them; 39 automated tests prove each one.</li>
+<li><strong>Provenance and duplicate protection.</strong> <code>import_batches.file_sha256</code> with the <em>filtered</em>
+   unique index <code>uq_import_batches_active_hash</code> blocks re-imports by content while still
+   allowing a FAILED file to be retried; <code>uq_fire_detections_hash</code> removes duplicate rows.</li>
+<li><strong>Clean, normalized core.</strong> The eight tables are in BCNF; the M:N batch↔area relationship is
+   resolved by <code>analysis_runs</code>, which owns its attributes. No derived value is stored — the five
+   views follow the Conger rule.</li>
+<li><strong>Correct concurrency primitives.</strong> <code>sp_claim_review_case</code> uses <code>UPDLOCK, HOLDLOCK, ROWLOCK</code>
+   (the SQL Server form of <code>FOR UPDATE</code>) and re-checks the state in the <code>UPDATE</code>'s <code>WHERE</code>
+   clause; the BR-05 publication check serializes per satellite by locking the parent row.</li>
+<li><strong>Immutability where it matters.</strong> Detections are read-only, notes append-only, completed
+   batches and analyses final, and parameters of a submitted analysis frozen (BR-04, BR-09,
+   BR-14). Combined with <code>ON DELETE NO ACTION</code>, history cannot be lost.</li>
+<li><strong>Least privilege.</strong> The application runs as <code>wildfire_app</code> without DDL rights and without
+   UPDATE/DELETE on detections and notes, so even a bug in the client cannot rewrite evidence.</li>
+<li><strong>Careful spatial and text typing.</strong> <code>GEOGRAPHY</code> with SRID, validity, type and
+   <code>EnvelopeAngle()</code> checks (which catches reversed rings); <code>NVARCHAR</code> for Turkish names and a
+   binary collation for codes, avoiding the Turkish dotted/dotless-i comparison trap.</li>
+</ol>
+<h2>12.2 Weaknesses, risks and bottlenecks (cons)</h2>
+<ol>
+<li><strong>No spatial index on <code>fire_detections.location</code>.</strong> <code>v_analysis_run_summary</code>,
+   <code>fn_run_match_count</code> and Q1–Q6 evaluate <code>boundary.STIntersects(location)</code> for every detection
+   of a batch. With 11,000 rows this is fast; with millions it becomes a full scan per analysis.</li>
+<li><strong>Views recompute everything on every read.</strong> The dashboard aggregates all detections each
+   time. Because COMPLETED batches are immutable, their statistics could be materialised
+   without violating the Conger principle.</li>
+<li><strong>Scalar function inside a trigger.</strong> <code>trg_review_cases_ii</code> calls <code>fn_run_match_count</code>
+   per inserted row; scalar UDFs can block parallelism and run row by row.</li>
+<li><strong>Gapless numbering serializes all case inserts.</strong> <code>MAX(case_id)</code> with <code>UPDLOCK, HOLDLOCK</code>
+   takes a range lock on <code>review_cases</code>, so concurrent "open case" operations queue up. Correct,
+   but a throughput ceiling.</li>
+<li><strong>Trigger-heavy design.</strong> Fifteen triggers hold most of the logic. They are set-based, but
+   bulk loads are slow (the seed needs ~45 s for 11,000 rows) and the rules are spread over many
+   objects, which makes maintenance harder.</li>
+<li><strong>Approximate study boundary.</strong> <code>turkiye_boundary()</code> is a convex hull of the source data plus
+   2 %; it includes sea and parts of neighbouring countries, and changing it requires
+   redeploying the function.</li>
+<li><strong>Implicit time zone.</strong> <code>DATETIME2</code> values are UTC only by convention; <code>DATETIMEOFFSET</code>
+   would make the offset explicit.</li>
+<li><strong>Undeclared natural key.</strong> <code>{batch_id, source_row_number}</code> identifies a source line but is
+   not declared <code>UNIQUE</code>; the importer guarantees it.</li>
+<li><strong>No change-history table.</strong> Status changes keep a timestamp but not who made each change;
+   an audit table (or SQL Server temporal tables) would give a full trail.</li>
+<li><strong>Portability.</strong> <code>GEOGRAPHY</code>, filtered indexes, <code>THROW</code> and table hints are T-SQL specific;
+    a port to MySQL would need generated columns, spatial types and <code>SIGNAL</code> instead.</li>
+</ol>
+<h2>12.3 Improvements ranked by impact</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Improvement</th>
+<th>Addresses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>CREATE SPATIAL INDEX sx_fire_detections_location ON dbo.fire_detections (location)</code></td>
+<td>con 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Snapshot statistics of COMPLETED batches (indexed view or a summary table filled at publication)</td>
+<td>con 2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Replace <code>fn_run_match_count</code> with an inline table-valued function</td>
+<td>con 3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Declare <code>UNIQUE (batch_id, source_row_number)</code></td>
+<td>con 8</td>
+</tr>
+<tr>
+<td>5</td>
+<td>System-versioned temporal table for <code>review_cases</code> (who/when for every change)</td>
+<td>con 9</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Load the official Türkiye administrative boundary instead of the hull</td>
+<td>con 6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Keep gapless numbering but scope the lock with an index on <code>case_id</code> (already the PK) and short transactions</td>
+<td>con 4</td>
+</tr>
+</tbody>
+</table>
+<h2>12.4 Squad commentary</h2>
+<p>We accept cons 1, 2, 3 and 8 as real and cheap to fix; they are listed as future work rather
+than applied, because the Lab 2 ERD was already submitted and we kept its structure unchanged.
+Con 4 is an intentional trade-off: legal numbering must be gapless, and our case volume is small.
+Con 5 is the price of keeping every rule inside the database, which we consider the main
+strength of the design. Individual views follow in section 13.</p>
+<h1>13. Individual member reflections</h1>
+<div class="todo-box">
+<p>Each member writes their <b>own</b> paragraph (about 120–180 words) from their
+role's perspective: one AI point they agree with, one they disagree with and why, and what they
+would change. These paragraphs are intentionally left for the members to write.</p>
+</div>
+<p><strong>Rabia DEMİR — <span class="todo">role to be confirmed</span></strong></p>
+<p class="todo-para">[Reflection to be written by Rabia DEMİR.]</p>
+
+<p><strong>Bade KAYA — Database Designer (DD), schema perspective</strong></p>
+<p class="todo-para">[Reflection to be written by Bade KAYA.]</p>
+
+<p><strong>Esra POLAT — <span class="todo">role to be confirmed</span></strong></p>
+<p class="todo-para">[Reflection to be written by Esra POLAT.]</p>
+
+<p><strong>Kübra Nur TÜRDÜ — Client &amp; Endpoint Developer (CED), UX perspective</strong></p>
+<p class="todo-para">[Reflection to be written by Kübra Nur TÜRDÜ.]</p>
+
+<h1>14. References</h1>
+<ol>
+<li>NASA FIRMS — Fire Information for Resource Management System, VIIRS 375 m active fire product
+   (S-NPP, collection 2), archive download for Türkiye (request DL_FIRE_SV-C2_830181).
+   https://firms.modaps.eosdis.nasa.gov/download/</li>
+<li>NASA FIRMS — VIIRS attribute descriptions (<code>type</code>, <code>confidence</code>, <code>frp</code>).
+   https://firms.modaps.eosdis.nasa.gov/content/descriptions/FIRMS_VIIRS_Firehotspots.html</li>
+<li>OroraTech — Wildfire Solution. https://ororatech.com/all-products/wildfire-solution</li>
+<li>Esri — Wildland Fire Response. https://www.esri.com/en-us/industries/wildland-fire/strategies/response</li>
+<li>Microsoft — Transact-SQL reference (CREATE TABLE, CREATE TRIGGER, THROW, table hints,
+   spatial data types). https://learn.microsoft.com/sql/t-sql/</li>
+<li>Microsoft — Database engine errors (2601, 2627, 547, 515, 1205, 1222).
+   https://learn.microsoft.com/sql/relational-databases/errors-events/database-engine-events-and-errors</li>
+<li>S. Conger — <em>Hands-On Database: An Introduction to Database Design and Development</em>, Pearson.</li>
+<li>Squad 08 — Lab 1 project proposal and Lab 2 revised ERD (Database Systems I, Fall 2026).</li>
+</ol></body></html>

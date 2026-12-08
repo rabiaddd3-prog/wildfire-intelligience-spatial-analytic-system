@@ -1,0 +1,959 @@
+{
+ "queries": [
+  {
+   "columns": [
+    "area_name",
+    "peak_day",
+    "detections",
+    "moving_avg_7d",
+    "times_above_avg",
+    "avg_frp"
+   ],
+   "rows": [
+    [
+     "Aydın–Muğla Uplands",
+     "2024-08-16",
+     "122",
+     "62.5",
+     "2.0",
+     "8.7"
+    ],
+    [
+     "Muş Plain",
+     "2024-08-09",
+     "102",
+     "52.9",
+     "1.9",
+     "6.3"
+    ],
+    [
+     "Bolu–Göynük Forests",
+     "2024-08-15",
+     "80",
+     "80.0",
+     "1.0",
+     "45.3"
+    ],
+    [
+     "İzmir Metropolitan Forests",
+     "2024-08-16",
+     "70",
+     "16.9",
+     "4.1",
+     "17.7"
+    ],
+    [
+     "Çukurova (Adana–Osmaniye)",
+     "2024-08-24",
+     "61",
+     "31.1",
+     "2.0",
+     "4.8"
+    ],
+    [
+     "Çanakkale Peninsula",
+     "2024-08-15",
+     "60",
+     "60.0",
+     "1.0",
+     "43.0"
+    ],
+    [
+     "Şanlıurfa–Siverek Farmland",
+     "2024-07-02",
+     "50",
+     "32.5",
+     "1.5",
+     "6.3"
+    ],
+    [
+     "Manisa–Kula",
+     "2024-08-16",
+     "47",
+     "24.8",
+     "1.9",
+     "7.9"
+    ]
+   ],
+   "total": 11,
+   "id": "Q1",
+   "title": "Peak days per monitoring area (CTE + window functions)",
+   "question": "\"For each active area, which day had the most vegetation-fire detections, and how does it compare with the 7-day moving average?\" Techniques: CTE, spatial JOIN (STIntersects), AVG() OVER (ROWS frame), RANK()",
+   "sql": "WITH daily AS (\n    SELECT a.area_id,\n           a.name                                         AS area_name,\n           CAST(d.observed_at AS DATE)                    AS day,\n           COUNT(*)                                       AS detections,\n           CAST(AVG(d.frp_mw) AS DECIMAL(8,1))            AS avg_frp\n      FROM dbo.monitoring_areas a\n      JOIN dbo.fire_detections d ON a.boundary.STIntersects(d.location) = 1\n      JOIN dbo.import_batches b  ON b.batch_id = d.batch_id AND b.status = 'COMPLETED'\n     WHERE a.is_active = 1\n       AND d.detection_type = '0'\n     GROUP BY a.area_id, a.name, CAST(d.observed_at AS DATE)\n),\nranked AS (\n    SELECT daily.*,\n           CAST(AVG(CAST(detections AS DECIMAL(10,2)))\n                OVER (PARTITION BY area_id ORDER BY day\n                      ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS DECIMAL(8,1)) AS moving_avg_7d,\n           RANK() OVER (PARTITION BY area_id ORDER BY detections DESC, day)      AS day_rank\n      FROM daily\n)\nSELECT area_name,\n       day            AS peak_day,\n       detections,\n       moving_avg_7d,\n       CAST(detections / NULLIF(moving_avg_7d, 0) AS DECIMAL(6,1)) AS times_above_avg,\n       avg_frp\n  FROM ranked\n WHERE day_rank = 1\n ORDER BY detections DESC;",
+   "ms": 151
+  },
+  {
+   "columns": [
+    "area_name",
+    "month",
+    "detections",
+    "vegetation",
+    "prev_month_vegetation",
+    "change_pct"
+   ],
+   "rows": [
+    [
+     "Ankara City Centre (control)",
+     "2024-07",
+     "1",
+     "1",
+     "",
+     ""
+    ],
+    [
+     "Ankara City Centre (control)",
+     "2024-08",
+     "1",
+     "1",
+     "1",
+     "0.0"
+    ],
+    [
+     "Antalya–Manavgat Coast",
+     "2024-08",
+     "2",
+     "2",
+     "",
+     ""
+    ],
+    [
+     "Aydın–Muğla Uplands",
+     "2024-08",
+     "279",
+     "279",
+     "",
+     ""
+    ],
+    [
+     "Bolu–Göynük Forests",
+     "2024-08",
+     "142",
+     "142",
+     "",
+     ""
+    ],
+    [
+     "Çanakkale Peninsula",
+     "2024-08",
+     "62",
+     "62",
+     "",
+     ""
+    ],
+    [
+     "Çukurova (Adana–Osmaniye)",
+     "2024-07",
+     "25",
+     "8",
+     "",
+     ""
+    ],
+    [
+     "Çukurova (Adana–Osmaniye)",
+     "2024-08",
+     "588",
+     "544",
+     "8",
+     "6700.0"
+    ]
+   ],
+   "total": 18,
+   "id": "Q2",
+   "title": "Month-over-month change per area (CTE + LAG)",
+   "question": "\"Did fire activity in each area rise or fall from July to August 2024?\" Techniques: CTE, LAG() OVER, conditional aggregation, NULLIF",
+   "sql": "WITH monthly AS (\n    SELECT a.name                                                  AS area_name,\n           FORMAT(d.observed_at, 'yyyy-MM')                        AS month,\n           COUNT(*)                                                AS detections,\n           SUM(CASE WHEN d.detection_type = '0' THEN 1 ELSE 0 END) AS vegetation\n      FROM dbo.monitoring_areas a\n      JOIN dbo.fire_detections d ON a.boundary.STIntersects(d.location) = 1\n      JOIN dbo.import_batches b  ON b.batch_id = d.batch_id AND b.status = 'COMPLETED'\n     WHERE a.is_active = 1\n     GROUP BY a.name, FORMAT(d.observed_at, 'yyyy-MM')\n),\nwith_prev AS (\n    SELECT monthly.*,\n           LAG(vegetation) OVER (PARTITION BY area_name ORDER BY month) AS prev_month_vegetation\n      FROM monthly\n)\nSELECT area_name, month, detections, vegetation, prev_month_vegetation,\n       CAST(100.0 * (vegetation - prev_month_vegetation)\n            / NULLIF(prev_month_vegetation, 0) AS DECIMAL(8,1)) AS change_pct\n  FROM with_prev\n ORDER BY area_name, month;",
+   "ms": 581
+  },
+  {
+   "columns": [
+    "satellite",
+    "batch",
+    "detections",
+    "vegetation",
+    "static_sources",
+    "offshore",
+    "static_pct"
+   ],
+   "rows": [
+    [
+     "SNPP",
+     "1",
+     "3197",
+     "2304",
+     "872",
+     "21",
+     "27.3"
+    ],
+    [
+     "SNPP",
+     "2",
+     "7802",
+     "6207",
+     "1567",
+     "28",
+     "20.1"
+    ],
+    [
+     "SNPP",
+     "ALL",
+     "10999",
+     "8511",
+     "2439",
+     "49",
+     "22.2"
+    ],
+    [
+     "ALL",
+     "ALL",
+     "10999",
+     "8511",
+     "2439",
+     "49",
+     "22.2"
+    ]
+   ],
+   "total": 4,
+   "id": "Q3",
+   "title": "How much would static sources inflate the statistics?",
+   "question": "\"Per batch and satellite: total detections, static-source share and offshore share — the numbers a spreadsheet workflow would get wrong.\" Techniques: multi-table JOIN, conditional aggregation, GROUP BY ROLLUP, GROUPING() to label subtotal rows",
+   "sql": "SELECT CASE WHEN GROUPING(s.source_code) = 1 THEN 'ALL' ELSE s.source_code END          AS satellite,\n       CASE WHEN GROUPING(b.batch_id) = 1 THEN 'ALL' ELSE CAST(b.batch_id AS VARCHAR(10)) END AS batch,\n       COUNT(*)                                                       AS detections,\n       SUM(CASE WHEN d.detection_type = '0' THEN 1 ELSE 0 END)        AS vegetation,\n       SUM(CASE WHEN d.detection_type = '2' THEN 1 ELSE 0 END)        AS static_sources,\n       SUM(CASE WHEN d.detection_type = '3' THEN 1 ELSE 0 END)        AS offshore,\n       CAST(100.0 * SUM(CASE WHEN d.detection_type = '2' THEN 1 ELSE 0 END)\n            / COUNT(*) AS DECIMAL(5,1))                               AS static_pct\n  FROM dbo.fire_detections d\n  JOIN dbo.import_batches b ON b.batch_id = d.batch_id\n  JOIN dbo.satellites s     ON s.satellite_id = b.satellite_id\n WHERE b.status = 'COMPLETED'\n GROUP BY ROLLUP (s.source_code, b.batch_id);",
+   "ms": 29
+  },
+  {
+   "columns": [
+    "area_name",
+    "intensity_rank",
+    "observed_at",
+    "latitude",
+    "longitude",
+    "frp_mw",
+    "confidence",
+    "daynight"
+   ],
+   "rows": [
+    [
+     "Ankara City Centre (control)",
+     "1",
+     "2024-07-17 10:18:00",
+     "39.91333",
+     "32.77906",
+     "5.5400",
+     "n",
+     "D"
+    ],
+    [
+     "Ankara City Centre (control)",
+     "2",
+     "2024-08-02 10:18:00",
+     "39.95218",
+     "32.87743",
+     "3.1600",
+     "n",
+     "D"
+    ],
+    [
+     "Antalya–Manavgat Coast",
+     "1",
+     "2024-08-16 23:16:00",
+     "36.94917",
+     "31.36174",
+     "1.6800",
+     "n",
+     "N"
+    ],
+    [
+     "Antalya–Manavgat Coast",
+     "2",
+     "2024-08-16 23:16:00",
+     "36.94482",
+     "31.36149",
+     "1.6800",
+     "n",
+     "N"
+    ],
+    [
+     "Aydın–Muğla Uplands",
+     "1",
+     "2024-08-18 11:59:00",
+     "37.40418",
+     "28.13776",
+     "458.6700",
+     "h",
+     "D"
+    ],
+    [
+     "Aydın–Muğla Uplands",
+     "2",
+     "2024-08-18 11:59:00",
+     "37.40397",
+     "28.13220",
+     "458.6700",
+     "l",
+     "D"
+    ],
+    [
+     "Aydın–Muğla Uplands",
+     "3",
+     "2024-08-18 11:59:00",
+     "37.41027",
+     "28.13851",
+     "458.6700",
+     "h",
+     "D"
+    ],
+    [
+     "Bolu–Göynük Forests",
+     "1",
+     "2024-08-15 11:15:00",
+     "40.37548",
+     "30.94425",
+     "429.5500",
+     "l",
+     "D"
+    ]
+   ],
+   "total": 31,
+   "id": "Q4",
+   "title": "Top 3 most intense detections in every area (ROW_NUMBER)",
+   "question": "\"Where and when were the strongest fires (highest FRP) in each area?\" Techniques: derived table, ROW_NUMBER() OVER (PARTITION BY)",
+   "sql": "SELECT area_name, intensity_rank, observed_at, latitude, longitude, frp_mw, confidence, daynight\n  FROM (SELECT a.name AS area_name, d.observed_at,\n               CAST(d.location.Lat AS DECIMAL(8,5)) AS latitude,\n               CAST(d.location.Long AS DECIMAL(8,5)) AS longitude,\n               d.frp_mw, d.confidence, d.daynight,\n               ROW_NUMBER() OVER (PARTITION BY a.area_id ORDER BY d.frp_mw DESC) AS intensity_rank\n          FROM dbo.monitoring_areas a\n          JOIN dbo.fire_detections d ON a.boundary.STIntersects(d.location) = 1\n         WHERE a.is_active = 1 AND d.frp_mw IS NOT NULL AND d.detection_type = '0') t\n WHERE intensity_rank <= 3\n ORDER BY area_name, intensity_rank;",
+   "ms": 226
+  },
+  {
+   "columns": [
+    "analyst",
+    "cases_assigned",
+    "in_review",
+    "closed",
+    "avg_hours_to_claim",
+    "overdue_cases",
+    "notes_written",
+    "workload_rank"
+   ],
+   "rows": [
+    [
+     "Burak Şahin",
+     "2",
+     "1",
+     "1",
+     "3.0",
+     "1",
+     "3",
+     "1"
+    ],
+    [
+     "Kerem Özdemir",
+     "2",
+     "1",
+     "1",
+     "1.0",
+     "1",
+     "5",
+     "1"
+    ],
+    [
+     "Zeynep Arslan",
+     "2",
+     "1",
+     "1",
+     "9.5",
+     "1",
+     "4",
+     "1"
+    ],
+    [
+     "Elif Karaca",
+     "1",
+     "0",
+     "1",
+     "0.0",
+     "1",
+     "4",
+     "2"
+    ],
+    [
+     "Deniz Yurt",
+     "0",
+     "0",
+     "0",
+     "",
+     "0",
+     "0",
+     "3"
+    ]
+   ],
+   "total": 5,
+   "id": "Q5",
+   "title": "Analyst workload and review performance (JOINs + window)",
+   "question": "\"How many cases does each analyst hold, how fast do they claim them, and who has overdue cases?\"  Uses the Conger view v_review_case_aging. Techniques: LEFT JOIN, GROUP BY, AVG, correlated subquery, DENSE_RANK() OVER, view reuse",
+   "sql": "SELECT u.full_name                                                  AS analyst,\n       COUNT(c.case_id)                                             AS cases_assigned,\n       SUM(CASE WHEN c.status = 'IN_REVIEW' THEN 1 ELSE 0 END)      AS in_review,\n       SUM(CASE WHEN c.status = 'CLOSED'    THEN 1 ELSE 0 END)      AS closed,\n       CAST(AVG(CAST(v.hours_to_claim AS DECIMAL(10,2))) AS DECIMAL(8,1)) AS avg_hours_to_claim,\n       COALESCE(SUM(CAST(v.is_overdue AS INT)), 0)                  AS overdue_cases,\n       (SELECT COUNT(*) FROM dbo.case_notes n WHERE n.author_id = u.user_id) AS notes_written,\n       DENSE_RANK() OVER (ORDER BY COUNT(c.case_id) DESC)           AS workload_rank\n  FROM dbo.users u\n  LEFT JOIN dbo.review_cases c        ON c.assigned_to = u.user_id\n  LEFT JOIN dbo.v_review_case_aging v ON v.case_id = c.case_id\n WHERE u.role = 'ANALYST'\n GROUP BY u.user_id, u.full_name\n ORDER BY workload_rank, analyst;",
+   "ms": 18
+  },
+  {
+   "columns": [
+    "area_name",
+    "empty_days",
+    "empty_dates"
+   ],
+   "rows": [
+    [
+     "Şanlıurfa–Siverek Farmland",
+     "1",
+     "08"
+    ],
+    [
+     "Çukurova (Adana–Osmaniye)",
+     "2",
+     "02,10"
+    ],
+    [
+     "İzmir Metropolitan Forests",
+     "6",
+     "02,07,08,18,19,23"
+    ],
+    [
+     "Diyarbakır Plain",
+     "6",
+     "02,15,17,20,21,24"
+    ],
+    [
+     "Manisa–Kula",
+     "25",
+     "01,02,03,04,06,07,08,09,10,11,12,13,19,20,21,22,23,24,25,26,27,28,29,30,31"
+    ],
+    [
+     "Bolu–Göynük Forests",
+     "27",
+     "01,02,03,04,05,06,07,08,09,10,11,12,13,14,19,20,21,22,23,24,25,26,27,28,29,30,31"
+    ],
+    [
+     "Aydın–Muğla Uplands",
+     "27",
+     "01,02,03,04,05,07,08,09,10,11,12,13,14,15,19,20,21,22,23,24,25,26,27,28,29,30,31"
+    ],
+    [
+     "Çanakkale Peninsula",
+     "29",
+     "01,02,03,04,05,06,07,08,09,10,11,12,13,14,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31"
+    ]
+   ],
+   "total": 10,
+   "id": "Q6",
+   "title": "Days without any detection per area (recursive CTE)",
+   "question": "\"On which days of August 2024 did an area have no detections at all?\" (An empty day is NOT proof that no fire occurred — Lab 1, Scenario 2.) Techniques: recursive CTE calendar, CROSS JOIN, anti-join (NOT EXISTS), STRING_AGG ... WITHIN GROUP",
+   "sql": "WITH calendar (day) AS (\n    SELECT CAST('2024-08-01' AS DATE)\n    UNION ALL\n    SELECT DATEADD(DAY, 1, day) FROM calendar WHERE day < '2024-08-31'\n)\nSELECT a.name                                                         AS area_name,\n       COUNT(*)                                                       AS empty_days,\n       STRING_AGG(FORMAT(cal.day, 'dd'), ',') WITHIN GROUP (ORDER BY cal.day) AS empty_dates\n  FROM dbo.monitoring_areas a\n CROSS JOIN calendar cal\n WHERE a.is_active = 1\n   AND NOT EXISTS (SELECT 1\n                     FROM dbo.fire_detections d\n                    WHERE d.observed_at >= cal.day\n                      AND d.observed_at <  DATEADD(DAY, 1, cal.day)\n                      AND a.boundary.STIntersects(d.location) = 1)\n GROUP BY a.area_id, a.name\n ORDER BY empty_days\nOPTION (MAXRECURSION 31);",
+   "ms": 743
+  },
+  {
+   "columns": [
+    "batch_id",
+    "frp_quartile",
+    "detections",
+    "min_frp",
+    "max_frp",
+    "night_pct"
+   ],
+   "rows": [
+    [
+     "1",
+     "1",
+     "576",
+     "0.2000",
+     "1.5900",
+     "97.7"
+    ],
+    [
+     "1",
+     "2",
+     "576",
+     "1.6000",
+     "3.9600",
+     "75.3"
+    ],
+    [
+     "1",
+     "3",
+     "576",
+     "3.9600",
+     "9.2300",
+     "30.6"
+    ],
+    [
+     "1",
+     "4",
+     "576",
+     "9.2400",
+     "229.6800",
+     "7.5"
+    ],
+    [
+     "2",
+     "1",
+     "1552",
+     "0.0000",
+     "1.7400",
+     "95.5"
+    ],
+    [
+     "2",
+     "2",
+     "1552",
+     "1.7400",
+     "4.3300",
+     "58.5"
+    ],
+    [
+     "2",
+     "3",
+     "1552",
+     "4.3300",
+     "9.4200",
+     "20.1"
+    ],
+    [
+     "2",
+     "4",
+     "1551",
+     "9.4200",
+     "458.6700",
+     "8.1"
+    ]
+   ],
+   "total": 8,
+   "id": "Q7",
+   "title": "FRP intensity classes per batch (NTILE + CTE)",
+   "question": "\"Split each batch's detections into four FRP quartiles; what is the FRP range and night share of each quartile?\" Techniques: CTE, NTILE(4) OVER, MIN/MAX per group",
+   "sql": "WITH q AS (\n    SELECT d.batch_id, d.frp_mw, d.daynight,\n           NTILE(4) OVER (PARTITION BY d.batch_id ORDER BY d.frp_mw) AS frp_quartile\n      FROM dbo.fire_detections d\n     WHERE d.frp_mw IS NOT NULL AND d.detection_type = '0'\n)\nSELECT batch_id, frp_quartile,\n       COUNT(*)    AS detections,\n       MIN(frp_mw) AS min_frp,\n       MAX(frp_mw) AS max_frp,\n       CAST(100.0 * SUM(CASE WHEN daynight = 'N' THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL(5,1)) AS night_pct\n  FROM q\n GROUP BY batch_id, frp_quartile\n ORDER BY batch_id, frp_quartile;",
+   "ms": 29
+  },
+  {
+   "columns": [
+    "analysis_run_id",
+    "area_name",
+    "satellite",
+    "start_at",
+    "end_at",
+    "confidence_filter",
+    "daynight_filter",
+    "detection_count",
+    "vegetation_count",
+    "avg_frp_mw",
+    "max_frp_mw",
+    "night_pct"
+   ],
+   "rows": [
+    [
+     "1",
+     "Muş Plain",
+     "SNPP",
+     "2024-08-01 00:00:00",
+     "2024-09-01 00:00:00",
+     "ALL",
+     "ALL",
+     "946",
+     "946",
+     "8.29",
+     "78.4500",
+     "63.1"
+    ],
+    [
+     "2",
+     "Muş Plain",
+     "SNPP",
+     "2024-08-01 00:00:00",
+     "2024-09-01 00:00:00",
+     "ALL",
+     "N",
+     "597",
+     "597",
+     "3.38",
+     "33.2200",
+     "100.0"
+    ],
+    [
+     "6",
+     "Çukurova (Adana–Osmaniye)",
+     "SNPP",
+     "2024-08-01 00:00:00",
+     "2024-09-01 00:00:00",
+     "NOMINAL_HIGH",
+     "ALL",
+     "457",
+     "415",
+     "6.25",
+     "77.0900",
+     "12.9"
+    ],
+    [
+     "10",
+     "Şanlıurfa–Siverek Farmland",
+     "SNPP",
+     "2024-07-01 00:00:00",
+     "2024-08-01 00:00:00",
+     "ALL",
+     "ALL",
+     "326",
+     "326",
+     "9.55",
+     "120.8300",
+     "59.8"
+    ],
+    [
+     "4",
+     "Aydın–Muğla Uplands",
+     "SNPP",
+     "2024-08-01 00:00:00",
+     "2024-09-01 00:00:00",
+     "ALL",
+     "ALL",
+     "279",
+     "279",
+     "30.73",
+     "458.6700",
+     "73.1"
+    ],
+    [
+     "8",
+     "İzmir Metropolitan Forests",
+     "SNPP",
+     "2024-08-01 00:00:00",
+     "2024-09-01 00:00:00",
+     "ALL",
+     "ALL",
+     "183",
+     "141",
+     "11.85",
+     "168.3200",
+     "62.8"
+    ],
+    [
+     "14",
+     "Manisa–Kula",
+     "SNPP",
+     "2024-08-01 00:00:00",
+     "2024-09-01 00:00:00",
+     "ALL",
+     "ALL",
+     "176",
+     "176",
+     "5.20",
+     "119.5300",
+     "87.5"
+    ],
+    [
+     "16",
+     "Bolu–Göynük Forests",
+     "SNPP",
+     "2024-08-01 00:00:00",
+     "2024-09-01 00:00:00",
+     "ALL",
+     "ALL",
+     "142",
+     "142",
+     "29.56",
+     "429.5500",
+     "70.4"
+    ]
+   ],
+   "total": 10,
+   "id": "Q8",
+   "title": "Dashboard KPIs from the Conger views (no stored totals, BR-16)",
+   "question": "",
+   "sql": "SELECT TOP (10)\n       analysis_run_id, area_name, satellite, start_at, end_at,\n       confidence_filter, daynight_filter, detection_count, vegetation_count,\n       avg_frp_mw, max_frp_mw, night_pct\n  FROM dbo.v_analysis_run_summary\n WHERE status = 'COMPLETED'\n ORDER BY detection_count DESC;",
+   "ms": 393
+  }
+ ],
+ "counts": {
+  "users": 12,
+  "satellites": 3,
+  "import_batches": 4,
+  "fire_detections": 10999,
+  "monitoring_areas": 12,
+  "analysis_runs": 26,
+  "review_cases": 10,
+  "case_notes": 16
+ },
+ "objects": {
+  "tables": 8,
+  "checks": 40,
+  "fks": 12,
+  "triggers": 15,
+  "procedures": 3,
+  "functions": 2,
+  "views": 5,
+  "filtered_indexes": 1,
+  "spatial_indexes": 1
+ },
+ "views": {
+  "v_batch_statistics": {
+   "columns": [
+    "batch_id",
+    "status",
+    "detection_count",
+    "vegetation_count",
+    "static_source_count",
+    "avg_frp_mw",
+    "night_pct"
+   ],
+   "rows": [
+    [
+     "1",
+     "COMPLETED",
+     "3197",
+     "2304",
+     "872",
+     "6.92",
+     "64.0"
+    ],
+    [
+     "2",
+     "COMPLETED",
+     "7802",
+     "6207",
+     "1567",
+     "8.14",
+     "55.1"
+    ],
+    [
+     "3",
+     "FAILED",
+     "0",
+     "0",
+     "0",
+     "",
+     ""
+    ],
+    [
+     "4",
+     "PENDING",
+     "0",
+     "0",
+     "0",
+     "",
+     ""
+    ]
+   ],
+   "total": 4
+  },
+  "v_analysis_run_summary": {
+   "columns": [
+    "analysis_run_id",
+    "area_name",
+    "confidence_filter",
+    "daynight_filter",
+    "detection_count",
+    "vegetation_count",
+    "avg_frp_mw",
+    "night_pct"
+   ],
+   "rows": [
+    [
+     "1",
+     "Muş Plain",
+     "ALL",
+     "ALL",
+     "946",
+     "946",
+     "8.29",
+     "63.1"
+    ],
+    [
+     "2",
+     "Muş Plain",
+     "ALL",
+     "N",
+     "597",
+     "597",
+     "3.38",
+     "100.0"
+    ],
+    [
+     "6",
+     "Çukurova (Adana–Osmaniye)",
+     "NOMINAL_HIGH",
+     "ALL",
+     "457",
+     "415",
+     "6.25",
+     "12.9"
+    ],
+    [
+     "10",
+     "Şanlıurfa–Siverek Farmland",
+     "ALL",
+     "ALL",
+     "326",
+     "326",
+     "9.55",
+     "59.8"
+    ],
+    [
+     "4",
+     "Aydın–Muğla Uplands",
+     "ALL",
+     "ALL",
+     "279",
+     "279",
+     "30.73",
+     "73.1"
+    ]
+   ],
+   "total": 5
+  },
+  "v_review_case_aging": {
+   "columns": [
+    "case_number",
+    "status",
+    "assigned_to_name",
+    "note_count",
+    "age_days",
+    "overdue_days",
+    "is_overdue"
+   ],
+   "rows": [
+    [
+     "RC-000001",
+     "CLOSED",
+     "Kerem Özdemir",
+     "3",
+     "4",
+     "0",
+     "False"
+    ],
+    [
+     "RC-000002",
+     "CLOSED",
+     "Zeynep Arslan",
+     "2",
+     "2",
+     "0",
+     "False"
+    ],
+    [
+     "RC-000003",
+     "CLOSED",
+     "Elif Karaca",
+     "4",
+     "8",
+     "1",
+     "True"
+    ],
+    [
+     "RC-000004",
+     "CLOSED",
+     "Burak Şahin",
+     "2",
+     "4",
+     "0",
+     "False"
+    ],
+    [
+     "RC-000005",
+     "IN_REVIEW",
+     "Kerem Özdemir",
+     "2",
+     "20",
+     "13",
+     "True"
+    ],
+    [
+     "RC-000006",
+     "IN_REVIEW",
+     "Zeynep Arslan",
+     "2",
+     "26",
+     "19",
+     "True"
+    ],
+    [
+     "RC-000007",
+     "IN_REVIEW",
+     "Burak Şahin",
+     "1",
+     "14",
+     "7",
+     "True"
+    ],
+    [
+     "RC-000008",
+     "OPEN",
+     "",
+     "0",
+     "28",
+     "21",
+     "True"
+    ],
+    [
+     "RC-000009",
+     "OPEN",
+     "",
+     "0",
+     "13",
+     "6",
+     "True"
+    ],
+    [
+     "RC-000010",
+     "OPEN",
+     "",
+     "0",
+     "12",
+     "5",
+     "True"
+    ]
+   ],
+   "total": 10
+  },
+  "v_users_masked": {
+   "columns": [
+    "user_id",
+    "full_name_masked",
+    "email_masked",
+    "role"
+   ],
+   "rows": [
+    [
+     "1",
+     "S*** A***",
+     "se***@wildfire-demo.test",
+     "ADMIN"
+    ],
+    [
+     "2",
+     "M*** D***",
+     "mu***@wildfire-demo.test",
+     "ADMIN"
+    ],
+    [
+     "3",
+     "E*** K***",
+     "el***@wildfire-demo.test",
+     "ANALYST"
+    ],
+    [
+     "4",
+     "K*** Ö***",
+     "ke***@wildfire-demo.test",
+     "ANALYST"
+    ],
+    [
+     "5",
+     "Z*** A***",
+     "ze***@wildfire-demo.test",
+     "ANALYST"
+    ]
+   ],
+   "total": 5
+  }
+ },
+ "lock_demo": [
+  "  0.00s  A: BEGIN TRAN; SELECT ... FROM review_cases WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE case_id = 8",
+  "  0.00s  A: reads status = OPEN, assigned_to = None  (row is now update-locked)",
+  "  0.00s  B: BEGIN TRAN; same locking SELECT on case_id = 8 ... (waiting)",
+  "  3.01s  A: UPDATE ... SET status = 'IN_REVIEW', assigned_to = 3 -> 1 row(s) affected",
+  "  3.01s  A: COMMIT (lock released)",
+  "  3.01s  B: unblocked after 3.0 s; reads status = IN_REVIEW, assigned_to = 3",
+  "  3.04s  B: UPDATE ... WHERE status = 'OPEN' -> 0 row(s) affected: claim rejected",
+  "  3.04s  B: ROLLBACK"
+ ]
+}
