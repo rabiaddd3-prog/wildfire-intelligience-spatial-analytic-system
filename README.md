@@ -25,7 +25,7 @@ triggers and stored procedures.
 | `sql/00_app_user.sql` | Restricted database user and role for the application |
 | `app/` | Streamlit client connected to the live database (CRUD, error handling, dashboard) |
 | `data/batches/` | FIRMS batch files (monthly) and `manifest.json` with SHA-256 hashes |
-| `scripts/` | `prepare_firms.py` (split the FIRMS archive into monthly files), `build_seed.py` (generate the seed), `export_erd.py` (ERD image), `build_report.py` (final report PDF) |
+| `scripts/` | `prepare_firms.py` (split the FIRMS archive into monthly files), `build_seed.py` (generate the seed), `export_erd.py` (ERD image), `build_report.py` (final report PDF), `build_map_art.py` (login-page map data) |
 | `docs/` | Changelog, normalization proofs, traceability matrix, differentiation report, ERD, app screenshots |
 | `report/` | Final report: `Squad_08_FinalReport.pdf`, its source `report.md` and the evidence it quotes (`report_data.json`) |
 

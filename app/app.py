@@ -65,8 +65,11 @@ def pick(label: str, frame, id_col: str, text_col: str, key: str | None = None):
 
 if "user" not in st.session_state:
     theme.hero()
-    _, middle, _ = st.columns([1, 1.3, 1])
-    with middle, st.form("login"):
+    left, right = st.columns([1.9, 1], gap="large")
+    with left:
+        theme.turkey_map()  # decoration only: drawn from app/map_art.json, no database query
+    with right, st.form("login"):
+        st.markdown("#### Sign in")
         email = st.text_input("E-mail", "elif.karaca@wildfire-demo.test")
         password = st.text_input("Password", type="password")
         if st.form_submit_button("Sign in"):

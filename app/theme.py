@@ -9,7 +9,9 @@ flicker (CSS animation), drifting smoke and rising embers.
 from __future__ import annotations
 
 import html
+import json
 import random
+from pathlib import Path
 from urllib.parse import quote
 
 import streamlit as st
@@ -293,3 +295,86 @@ def legend() -> None:
     items = "".join(
         f'<span style="--c:rgb({",".join(map(str, TYPE_COLORS[t]))})">{n}</span>' for t, n in TYPE_NAMES.items())
     st.markdown(f'<div class="legend">{items}</div>', unsafe_allow_html=True)
+
+
+# ----------------------------------------------------------------------
+# animated Türkiye map (login page)
+# ----------------------------------------------------------------------
+
+MAP_CSS = f"""
+<style>
+.trmap {{ position:relative; border:1px solid rgba(255,122,26,.25); border-radius:10px; overflow:hidden;
+  background:radial-gradient(900px 400px at 50% 60%, #1a120d, #0c0b0a 75%); }}
+.trmap svg {{ display:block; width:100%; height:auto; }}
+.trmap .hud {{ position:absolute; font-family:{HEAD_FONT}; letter-spacing:.18em; font-size:.68rem; color:#a8968a; }}
+.trmap .hud b {{ color:{GLOW}; font-weight:600; }}
+.trmap .tl {{ left:14px; top:10px; }} .trmap .tr {{ right:14px; top:10px; }}
+.trmap .bl {{ left:14px; bottom:8px; }} .trmap .br {{ right:14px; bottom:8px; }}
+.live {{ display:inline-block; width:7px; height:7px; border-radius:50%; background:{EMBER}; margin-right:6px;
+  box-shadow:0 0 8px {EMBER}; animation:blink 1.2s steps(2, start) infinite; }}
+@keyframes blink {{ to {{ visibility:hidden; }} }}
+.coast {{ fill:#1d1510; stroke:{FIRE}; stroke-width:1.2; stroke-linejoin:round;
+  stroke-dasharray:3000; stroke-dashoffset:3000; animation:draw 4s ease-out forwards;
+  filter:drop-shadow(0 0 5px rgba(255,122,26,.55)); }}
+@keyframes draw {{ to {{ stroke-dashoffset:0; }} }}
+.lake {{ fill:#0c0b0a; stroke:rgba(255,122,26,.35); stroke-width:.8; }}
+.grat {{ stroke:rgba(255,255,255,.05); stroke-width:.6; }}
+.tree {{ fill:#3f5c45; opacity:0; animation:appear .6s ease-out forwards; }}
+@keyframes appear {{ to {{ opacity:.95; }} }}
+.ring {{ fill:none; stroke:{FIRE}; stroke-width:1.4; transform-box:fill-box; transform-origin:center;
+  opacity:0; animation:ping var(--T) linear infinite; }}
+@keyframes ping {{
+  0% {{ transform:scale(.3); opacity:.95; }}
+  22% {{ transform:scale(2.6); opacity:0; }}
+  100% {{ transform:scale(2.6); opacity:0; }}
+}}
+.hot {{ transform-box:fill-box; transform-origin:center; animation:heat var(--T) linear infinite; }}
+@keyframes heat {{
+  0% {{ filter:brightness(2.2) drop-shadow(0 0 8px {GLOW}); }}
+  25% {{ filter:brightness(1) drop-shadow(0 0 3px {FIRE}); }}
+  100% {{ filter:brightness(1) drop-shadow(0 0 3px {FIRE}); }}
+}}
+.scan {{ animation:sweep var(--T) linear infinite; }}
+@keyframes sweep {{ from {{ transform:translateX(var(--x0)); }} to {{ transform:translateX(var(--x1)); }} }}
+.scanlbl {{ font-family:{HEAD_FONT}; font-size:9px; letter-spacing:.2em; fill:{GLOW}; }}
+</style>
+"""
+
+
+def turkey_map(period: float = 8.0) -> None:
+    """Türkiye outline drawn by code, pine trees in forest regions, real fire hotspots.
+
+    A satellite scan line sweeps west → east; each hotspot flares up when the line
+    passes over it (animation delay = its x position / map width × period).
+    """
+    art = json.loads((Path(__file__).with_name("map_art.json")).read_text("utf-8"))
+    x0, y0, w, h = art["viewbox"]
+    y0, h = y0 - 26, h + 52  # room for the corner labels
+    grat = "".join(f'<line class="grat" x1="{x0}" y1="{y}" x2="{x0 + w}" y2="{y}"/>' for y in range(y0, y0 + h, 25))
+    grat += "".join(f'<line class="grat" x1="{x}" y1="{y0}" x2="{x}" y2="{y0 + h}"/>' for x in range(x0, x0 + w, 25))
+    trees = "".join(
+        f'<polygon class="tree" style="animation-delay:{1.5 + i * 0.015:.2f}s" '
+        f'points="{_pine(t["x"], t["y"] + 6 * t["s"], 13 * t["s"])}"/>'
+        for i, t in enumerate(art["forests"]))
+    top = max(p["n"] for p in art["hotspots"])
+    hots = []
+    for p in art["hotspots"]:
+        k = 0.22 + 0.33 * (p["n"] / top) ** 0.5
+        d = (p["x"] - x0) / w * period  # when the scan line reaches this point
+        hots.append(
+            f'<circle class="ring" style="animation-delay:{d:.2f}s" cx="{p["x"]}" cy="{p["y"]}" r="{6 + 10 * k:.1f}"/>'
+            f'<g class="hot" style="animation-delay:{d:.2f}s"><g transform="translate({p["x"]},{p["y"] + 4}) scale({k:.2f})">'
+            f'<path class="fl" style="animation-delay:-{(d * 0.37) % 1:.2f}s" d="{FLAME_PATH}"/></g></g>')
+    scan = (f'<g class="scan" style="--x0:{x0 - 40}px;--x1:{x0 + w + 10}px">'
+            f'<defs><linearGradient id="scanGrad" x1="0" x2="1"><stop offset="0" stop-color="{GLOW}" stop-opacity="0"/>'
+            f'<stop offset=".85" stop-color="{GLOW}" stop-opacity=".16"/><stop offset="1" stop-color="{GLOW}" stop-opacity=".7"/>'
+            f'</linearGradient></defs><rect x="0" y="{y0}" width="40" height="{h}" fill="url(#scanGrad)"/>'
+            f'<text class="scanlbl" x="44" y="{y0 + 14}">VIIRS</text></g>')
+    svg = (f'<svg viewBox="{x0} {y0} {w} {h}">{FLAME_DEFS}{grat}'
+           f'<path class="coast" d="{art["outline"]}"/><path class="lake" d="{art["lake"]}"/>'
+           f'{trees}{"".join(hots)}{scan}</svg>')
+    st.markdown(MAP_CSS + f"""<div class="trmap" style="--T:{period}s">{svg}
+<div class="hud tl"><span class="live"></span><b>LIVE SCAN</b> · SUOMI NPP / VIIRS 375 m</div>
+<div class="hud tr">TÜRKİYE · JUL–AUG 2024</div>
+<div class="hud bl">🔥 densest real fire cells (0.5°) · 🌲 forest regions (illustrative)</div>
+<div class="hud br">WGS 84</div></div>""", unsafe_allow_html=True)
