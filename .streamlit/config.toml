@@ -1,4 +1,4 @@
-# Dark "ember" theme for the Streamlit app (styling only; see app/theme.py)
+# Dark forest-fire theme for the Streamlit app (styling only; see app/theme.py)
 [theme]
 base = "dark"
 primaryColor = "#ff6a1a"

@@ -91,8 +91,8 @@ PAGES = {
     "6. Users": "Accounts and roles; personal data is masked for non-admins (KVKK).",
     "7. Satellites": "Small lookup table, used to show duplicate (2627) and delete (547) errors.",
 }
-ICONS = {"1. Dashboard": "📊", "2. Import data": "🛰️", "3. Areas": "🗺️", "4. Analyses": "🔥",
-         "5. Review cases": "🧑‍🚒", "6. Users": "👥", "7. Satellites": "📡"}
+ICONS = {"1. Dashboard": "🔥", "2. Import data": "🛰️", "3. Areas": "🌲", "4. Analyses": "📈",
+         "5. Review cases": "🔎", "6. Users": "👥", "7. Satellites": "📡"}
 with st.sidebar:
     theme.sidebar_header(user["full_name"], user["role"])
     page = st.radio("Page", list(PAGES), format_func=lambda p: f"{ICONS[p]}  {p}")
@@ -100,7 +100,7 @@ with st.sidebar:
         del st.session_state.user
         st.rerun()
 
-theme.banner(ICONS[page], page.split(". ", 1)[1], PAGES[page])
+theme.banner(page, PAGES[page])
 if "flash" in st.session_state:
     st.success(st.session_state.pop("flash"))
 
@@ -118,13 +118,13 @@ if page == "1. Dashboard":
     share = 100 * k["static_sources"] / max(k["detections"], 1)
     theme.kpis([
         ("🔥", "Fire detections", f"{k['detections']:,}", "NASA FIRMS · Jul–Aug 2024", theme.FIRE),
-        ("🏭", "Not a fire (factories etc.)", f"{k['static_sources']:,}", f"{share:.1f} % of all detections", theme.ASH),
-        ("📈", "Analyses", str(k["analyses"]), "completed", theme.GLOW),
-        ("🧑‍🚒", "Open review cases", str(k["open_cases"]), "waiting for an analyst", theme.EMBER),
+        ("🏭", "Not a fire", f"{k['static_sources']:,}", f"factories etc. · {share:.1f} % of all", theme.ASH),
+        ("🌲", "Analyses", str(k["analyses"]), "completed", theme.GLOW),
+        ("🔎", "Open review cases", str(k["open_cases"]), "waiting for an analyst", theme.EMBER),
     ])
 
     # Map of every detection in a published file; colour = NASA detection type, size = fire power (FRP)
-    st.subheader("🗺️ Fire map of Türkiye")
+    st.subheader("Fire map of Türkiye")
     pts = db.df("""
         SELECT d.location.Lat AS lat, d.location.Long AS lon, d.detection_type, d.frp_mw,
                CONVERT(VARCHAR(16), d.observed_at, 120) AS observed_at
@@ -144,7 +144,7 @@ if page == "1. Dashboard":
             tooltip={"text": "{kind}\n{observed_at}\nFRP {frp_mw} MW"}), height=430)
 
     # Daily counts from the view, split into real vegetation fires and everything else
-    st.subheader("📅 Detections per day")
+    st.subheader("Detections per day")
     daily = db.df("SELECT observed_date, SUM(vegetation_count) AS vegetation, "
                   "SUM(detection_count - vegetation_count) AS other FROM v_daily_detections "
                   "GROUP BY observed_date ORDER BY observed_date")
@@ -158,7 +158,7 @@ if page == "1. Dashboard":
                                         range=[theme.FIRE, theme.ASH])),
     ).properties(height=260), use_container_width=True)
 
-    st.subheader("🛰️ Imported files")
+    st.subheader("Imported files")
     st.dataframe(db.df("SELECT batch_id, filename, status, detection_count, vegetation_count, "
                        "static_source_count, avg_frp_mw FROM v_batch_statistics"), hide_index=True)
 

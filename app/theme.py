@@ -1,128 +1,226 @@
-"""Look and feel of the app: colours, flame logo, page banners, KPI cards.
+"""Look and feel of the app: a dark "forest fire" control-room theme.
 
 Only presentation lives here. Nothing in this file talks to the database, so the
 rules and SQL stay in app.py and db.py.
+
+The pictures are drawn in code (SVG): rows of pine trees, flames between them that
+flicker (CSS animation), drifting smoke and rising embers.
 """
 from __future__ import annotations
 
 import html
-import itertools
+import random
+from urllib.parse import quote
 
 import streamlit as st
 
-# Ember palette (also set in .streamlit/config.toml)
-FIRE = "#ff6a1a"      # main orange
-EMBER = "#ff3d2e"     # red
-GLOW = "#ffc14d"      # yellow
+# Palette (also set in .streamlit/config.toml)
+FIRE = "#ff7a1a"      # amber flame
+EMBER = "#e8461c"     # deep red-orange
+GLOW = "#ffc04d"      # yellow core
 ASH = "#8fa3b8"       # grey-blue for "not a fire"
+PINE = "#16211a"      # dark forest green
+CHAR = "#0d0c0b"      # charcoal
 
 # Colours of the four NASA detection types (map + charts)
 TYPE_NAMES = {"0": "Vegetation fire", "1": "Active volcano", "2": "Static source (factory etc.)", "3": "Offshore"}
-TYPE_COLORS = {"0": [255, 77, 26], "1": [190, 80, 255], "2": [143, 163, 184], "3": [60, 170, 255]}
+TYPE_COLORS = {"0": [255, 90, 31], "1": [190, 80, 255], "2": [143, 163, 184], "3": [60, 170, 255]}
 
-_ids = itertools.count()
+HEAD_FONT = "Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif"
 
 
-def flame(size: int = 40) -> str:
-    """Inline SVG flame (two layers, gradient). Each call gets its own gradient id."""
-    i = next(_ids)
-    return f"""<svg class="flame" width="{size}" height="{size}" viewBox="0 0 64 64" aria-hidden="true">
-<defs><linearGradient id="fg{i}" x1="0" y1="1" x2="0" y2="0">
-<stop offset="0" stop-color="{EMBER}"/><stop offset=".55" stop-color="{FIRE}"/><stop offset="1" stop-color="{GLOW}"/>
-</linearGradient></defs>
-<path fill="url(#fg{i})" d="M32 3c3 11 15 17 15 33a15 15 0 0 1-30 0c0-8 4-13 7-17 1 5 3 8 6 9-1-11 0-18 2-25z"/>
-<path fill="#ffe9a8" d="M32 31c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-7 3-9 1 2 2 3 3 3 0-4 0-6 1-9z"/>
-</svg>"""
+# ----------------------------------------------------------------------
+# drawing helpers
+# ----------------------------------------------------------------------
 
+def _pine(x: float, base: float, h: float) -> str:
+    """Polygon points of one pine tree (4 tiers + trunk), centred on x."""
+    w = h * 0.42
+    top = base - h
+    right, left = [], []
+    for k in range(1, 5):
+        y = top + h * 0.86 * k / 4
+        outer = w / 2 * k / 4
+        right.append((x + outer, y))
+        left.append((x - outer, y))
+        if k < 4:
+            right.append((x + outer * 0.45, y - h * 0.03))
+            left.append((x - outer * 0.45, y - h * 0.03))
+    trunk = w * 0.06
+    pts = [(x, top)] + right + [(x + trunk, top + h * 0.86), (x + trunk, base),
+                                (x - trunk, base), (x - trunk, top + h * 0.86)] + left[::-1]
+    return " ".join(f"{a:.1f},{b:.1f}" for a, b in pts)
+
+
+def forest(width: int, base: int, min_h: int, max_h: int, step: int, seed: int, fill: str,
+           ground: int = 0) -> str:
+    """A row of pine trees as SVG polygons, plus a ground strip under them."""
+    rnd = random.Random(seed)
+    out = []
+    x = rnd.uniform(0, step)
+    while x < width + step:
+        out.append(f'<polygon points="{_pine(x, base, rnd.uniform(min_h, max_h))}"/>')
+        x += step * rnd.uniform(0.55, 1.15)
+    rect = f'<rect x="0" y="{base - 2}" width="{width}" height="{ground + 4}"/>' if ground else ""
+    return f'<g fill="{fill}">{"".join(out)}{rect}</g>'
+
+
+FLAME_PATH = "M0 0 C-9 -8 -11 -22 -4 -34 C-3 -26 1 -24 2 -28 C4 -38 0 -46 3 -56 C9 -44 16 -34 13 -18 C12 -10 8 -3 0 0 Z"
+
+
+def flames(width: int, base: int, count: int, seed: int, scale=(0.6, 1.4)) -> str:
+    """Flames standing on the ground line; each flickers with its own delay."""
+    rnd = random.Random(seed)
+    out = []
+    for i in range(count):
+        x = (i + rnd.uniform(0.1, 0.9)) * width / count
+        s = rnd.uniform(*scale)
+        d = rnd.uniform(0, 1.2)
+        dur = rnd.uniform(0.7, 1.4)
+        out.append(
+            f'<g transform="translate({x:.0f},{base}) scale({s:.2f})">'
+            f'<path class="fl" style="animation-delay:-{d:.2f}s;animation-duration:{dur:.2f}s" d="{FLAME_PATH}"/></g>')
+    return "".join(out)
+
+
+def _ember_spans(n: int, seed: int) -> str:
+    rnd = random.Random(seed)
+    return "".join(
+        f'<i style="left:{rnd.uniform(0, 100):.1f}%;animation-duration:{rnd.uniform(4, 9):.1f}s;'
+        f'animation-delay:-{rnd.uniform(0, 9):.1f}s;width:{rnd.choice([2, 3, 3, 4])}px;'
+        f'height:{rnd.choice([2, 3, 3, 4])}px"></i>'
+        for _ in range(n))
+
+
+def _smoke_spans(n: int, seed: int) -> str:
+    rnd = random.Random(seed)
+    return "".join(
+        f'<b style="left:{rnd.uniform(0, 95):.1f}%;animation-duration:{rnd.uniform(14, 24):.1f}s;'
+        f'animation-delay:-{rnd.uniform(0, 24):.1f}s;width:{rnd.randint(140, 260)}px;'
+        f'height:{rnd.randint(140, 260)}px"></b>'
+        for _ in range(n))
+
+
+def _bg_forest() -> str:
+    """Static far-away tree line used as the page background (CSS data URI)."""
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 160" preserveAspectRatio="none">'
+           f'{forest(1600, 160, 50, 110, 34, 7, "#1a1410")}{forest(1600, 160, 30, 70, 26, 8, "#120e0c")}</svg>')
+    return "url(\"data:image/svg+xml," + quote(svg) + "\")"
+
+
+# ----------------------------------------------------------------------
+# CSS
+# ----------------------------------------------------------------------
 
 CSS = f"""
 <style>
-/* background: dark with a warm glow at the bottom, like embers */
 .stApp {{
   background:
-    radial-gradient(1200px 500px at 50% 115%, rgba(255,90,20,.22), transparent 70%),
-    radial-gradient(800px 300px at 90% -10%, rgba(255,193,77,.07), transparent 70%),
-    #120c0a;
+    {_bg_forest()} bottom center / 100% 160px no-repeat fixed,
+    radial-gradient(1400px 260px at 50% 100%, rgba(232,70,28,.20), transparent 70%),
+    linear-gradient(180deg, #0b0a09 0%, #110e0c 70%, #1a110c 100%);
 }}
 header[data-testid="stHeader"] {{ background: transparent; }}
+h1, h2, h3, h4 {{ font-family: {HEAD_FONT}; letter-spacing: .01em; }}
+h2, h3 {{ color: #f3dcc8 !important; }}
 
-/* sidebar */
+/* ---------- sidebar ---------- */
 section[data-testid="stSidebar"] {{
-  background: linear-gradient(180deg, #1f1410 0%, #170f0c 100%);
-  border-right: 1px solid rgba(255,106,26,.25);
+  background: linear-gradient(180deg, #121614 0%, #0e100f 60%, #140d0a 100%);
+  border-right: 1px solid rgba(255,122,26,.18);
 }}
-.brand {{ display:flex; align-items:center; gap:10px; margin: 0 0 14px; }}
-.brand b {{ font-size: 1.05rem; line-height:1.15; }}
-.brand small {{ color:#c9a99a; font-size:.75rem; }}
-.usercard {{ background: rgba(255,106,26,.08); border:1px solid rgba(255,106,26,.25);
-  border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }}
-.usercard .name {{ font-weight: 700; }}
-.role {{ display:inline-block; margin-top:4px; padding:1px 10px; border-radius:999px; font-size:.72rem;
-  font-weight:700; letter-spacing:.06em; }}
-.role.ADMIN {{ background:{EMBER}; color:#fff; }}
-.role.ANALYST {{ background:{GLOW}; color:#2a1a10; }}
-.role.VIEWER {{ background:{ASH}; color:#10161c; }}
+.brand {{ display:flex; align-items:center; gap:10px; margin:0 0 16px; }}
+.brand .t {{ font-family:{HEAD_FONT}; font-weight:700; font-size:1.02rem; letter-spacing:.14em;
+  line-height:1.15; color:#f3dcc8; text-transform:uppercase; }}
+.brand .s {{ font-size:.7rem; letter-spacing:.12em; color:#9c8a7c; text-transform:uppercase; }}
+.op {{ border:1px solid rgba(255,255,255,.08); border-left:3px solid {FIRE}; border-radius:6px;
+  background:rgba(255,255,255,.03); padding:8px 12px; margin-bottom:16px; }}
+.op .k {{ font-size:.64rem; letter-spacing:.16em; color:#9c8a7c; text-transform:uppercase; }}
+.op .n {{ font-weight:700; margin:1px 0 5px; }}
+.tag {{ display:inline-block; padding:1px 8px; border-radius:3px; font-size:.68rem; font-weight:700;
+  letter-spacing:.12em; font-family:{HEAD_FONT}; }}
+.tag.ADMIN {{ background:{EMBER}; color:#fff; }}
+.tag.ANALYST {{ background:{GLOW}; color:#231507; }}
+.tag.VIEWER {{ background:#56636f; color:#fff; }}
 
-/* page banner */
-.banner {{ display:flex; align-items:center; gap:16px; padding: 16px 20px; margin: 0 0 18px;
-  border-radius: 16px; border:1px solid rgba(255,106,26,.35);
-  background: linear-gradient(100deg, rgba(255,61,46,.22), rgba(255,106,26,.12) 45%, rgba(255,193,77,.04)); }}
-.banner .icon {{ font-size: 2.1rem; line-height:1; }}
-.banner h1 {{ margin:0; padding:0; font-size: 1.75rem; }}
-.banner p {{ margin:2px 0 0; color:#e0c6b8; }}
-
-/* KPI cards */
-.kpis {{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 8px; }}
-.kpi {{ position:relative; overflow:hidden; border-radius: 14px; padding: 14px 16px;
-  background: #1d1310; border:1px solid rgba(255,255,255,.07); }}
-.kpi::before {{ content:""; position:absolute; inset:0 0 auto 0; height:4px; background: var(--c); }}
-.kpi .lbl {{ color:#d9bfb1; font-size:.85rem; }}
-.kpi .val {{ font-size: 2rem; font-weight: 800; color: var(--c); line-height:1.15; }}
-.kpi .sub {{ color:#a98f82; font-size:.78rem; }}
-.kpi .ico {{ position:absolute; right:12px; top:12px; font-size:1.6rem; opacity:.9; }}
-
-/* section titles */
-h2, h3 {{ color: #ffd9c2 !important; }}
-
-/* buttons */
-.stButton > button, .stFormSubmitButton > button {{ border-radius: 10px; border:1px solid {FIRE};
-  transition: all .15s ease; }}
-.stButton > button:hover, .stFormSubmitButton > button:hover {{ background:{FIRE}; color:#fff; border-color:{FIRE};
-  box-shadow: 0 0 18px rgba(255,106,26,.55); }}
-
-/* tables and expanders get rounded corners */
-[data-testid="stDataFrame"], [data-testid="stExpander"] {{ border-radius: 12px; overflow:hidden; }}
-
-/* login hero */
-.hero {{ text-align:center; padding: 34px 10px 6px; }}
-.hero h1 {{ font-size: 2.5rem; margin: 8px 0 4px;
-  background: linear-gradient(90deg, {GLOW}, {FIRE}, {EMBER}); -webkit-background-clip:text; background-clip:text;
-  color: transparent; }}
-.hero p {{ color:#e0c6b8; margin:0; }}
-.hero .flame {{ animation: flicker 1.6s ease-in-out infinite alternate; filter: drop-shadow(0 0 18px rgba(255,106,26,.7)); }}
-@keyframes flicker {{
-  0% {{ transform: scale(1) rotate(-2deg); }}
-  50% {{ transform: scale(1.06, .97) rotate(2deg); }}
-  100% {{ transform: scale(.97, 1.05) rotate(-1deg); }}
+/* ---------- flames, smoke and embers (shared) ---------- */
+.fl {{ fill:url(#flameGrad); transform-box:fill-box; transform-origin:50% 100%;
+  animation:flick 1s ease-in-out infinite alternate; filter:drop-shadow(0 0 6px rgba(255,122,26,.85)); }}
+@keyframes flick {{
+  0%   {{ transform:scale(1, 1) skewX(0deg); opacity:.95; }}
+  35%  {{ transform:scale(.92, 1.12) skewX(-4deg); }}
+  70%  {{ transform:scale(1.06, .9) skewX(3deg); opacity:.8; }}
+  100% {{ transform:scale(.97, 1.07) skewX(-2deg); opacity:1; }}
 }}
-.chips {{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin: 14px 0 8px; }}
-.chip {{ padding:3px 12px; border-radius:999px; font-size:.8rem; border:1px solid rgba(255,106,26,.4);
-  background: rgba(255,106,26,.08); color:#ffd9c2; }}
-
-/* rising embers on the login page */
-.embers {{ position:fixed; inset:auto 0 0 0; height: 100vh; pointer-events:none; z-index:0; }}
-.embers i {{ position:absolute; bottom:-10px; width:5px; height:5px; border-radius:50%;
-  background:{GLOW}; box-shadow: 0 0 10px 2px {FIRE}; opacity:0; animation: rise linear infinite; }}
+.embers i {{ position:absolute; bottom:8%; border-radius:50%; background:{GLOW};
+  box-shadow:0 0 8px 2px {FIRE}; opacity:0; animation:rise linear infinite; }}
 @keyframes rise {{
-  0% {{ transform: translateY(0) translateX(0); opacity:0; }}
-  10% {{ opacity:.9; }}
-  100% {{ transform: translateY(-95vh) translateX(40px); opacity:0; }}
+  0% {{ transform:translate(0,0); opacity:0; }}
+  12% {{ opacity:1; }}
+  100% {{ transform:translate(30px,-260px); opacity:0; }}
 }}
-.legend {{ display:flex; gap:16px; flex-wrap:wrap; font-size:.85rem; color:#e0c6b8; margin: 4px 0 8px; }}
+.smoke b {{ position:absolute; bottom:10%; border-radius:50%;
+  background:radial-gradient(circle, rgba(120,110,100,.22), transparent 65%);
+  filter:blur(6px); animation:drift linear infinite; }}
+@keyframes drift {{
+  0% {{ transform:translate(0,0) scale(.6); opacity:0; }}
+  15% {{ opacity:.9; }}
+  100% {{ transform:translate(-120px,-320px) scale(1.6); opacity:0; }}
+}}
+
+/* ---------- login scene ---------- */
+.scene {{ position:relative; height:300px; margin:-1rem -1rem 0; overflow:hidden; border-radius:0 0 14px 14px;
+  background:linear-gradient(180deg, #0b0a09 0%, #1d120c 55%, #5a2410 88%, #8a3412 100%); }}
+.scene svg.land {{ position:absolute; left:0; bottom:0; width:100%; height:100%; }}
+.scene .embers, .scene .smoke {{ position:absolute; inset:0; pointer-events:none; }}
+.scene .title {{ position:absolute; top:34px; left:0; right:0; text-align:center; z-index:2; }}
+.scene .kicker {{ font-family:{HEAD_FONT}; letter-spacing:.32em; font-size:.78rem; color:{GLOW}; }}
+.scene h1 {{ font-family:{HEAD_FONT}; font-size:3rem; font-weight:700; letter-spacing:.06em; margin:6px 0 4px;
+  color:#fbe9d9; text-transform:uppercase; text-shadow:0 0 24px rgba(255,122,26,.45); padding:0; }}
+.scene p {{ color:#d8c0ae; margin:0; letter-spacing:.04em; }}
+.facts {{ display:flex; justify-content:center; gap:0; margin:16px 0 14px; flex-wrap:wrap; }}
+.facts div {{ padding:4px 18px; border-right:1px solid rgba(255,255,255,.12); text-align:center; }}
+.facts div:last-child {{ border-right:none; }}
+.facts b {{ display:block; font-family:{HEAD_FONT}; font-size:1.25rem; color:{FIRE}; }}
+.facts span {{ font-size:.72rem; letter-spacing:.12em; color:#9c8a7c; text-transform:uppercase; }}
+
+/* ---------- page banner ---------- */
+.banner {{ position:relative; overflow:hidden; height:150px; margin:0 0 18px; border-radius:10px;
+  border:1px solid rgba(255,122,26,.25);
+  background:linear-gradient(180deg, #0f0d0b 0%, #22150e 60%, #4a1d0c 100%); }}
+.banner svg.land {{ position:absolute; left:0; bottom:0; width:100%; height:100%; }}
+.banner .embers {{ position:absolute; inset:0; pointer-events:none; }}
+.banner .txt {{ position:absolute; left:22px; top:16px; z-index:2; }}
+.banner .kicker {{ font-family:{HEAD_FONT}; letter-spacing:.28em; font-size:.7rem; color:{GLOW}; }}
+.banner h1 {{ margin:2px 0 0; padding:0; font-size:1.8rem; font-family:{HEAD_FONT}; letter-spacing:.04em;
+  color:#fbe9d9; text-transform:uppercase; }}
+.banner p {{ margin:2px 0 0; color:#d8c0ae; font-size:.92rem; text-shadow:0 1px 2px #000; }}
+
+/* ---------- KPI cards ---------- */
+.kpis {{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:10px; }}
+.kpi {{ position:relative; border-radius:8px; padding:12px 16px 12px 18px; background:#151210;
+  border:1px solid rgba(255,255,255,.06); border-left:4px solid var(--c); }}
+.kpi .lbl {{ font-size:.7rem; letter-spacing:.14em; color:#a8968a; text-transform:uppercase; }}
+.kpi .val {{ font-family:{HEAD_FONT}; font-size:2.1rem; font-weight:700; color:var(--c); line-height:1.15; }}
+.kpi .sub {{ color:#8f7e72; font-size:.78rem; }}
+.kpi .ico {{ position:absolute; right:14px; top:12px; font-size:1.4rem; opacity:.85; }}
+
+/* ---------- widgets ---------- */
+.stButton > button, .stFormSubmitButton > button {{ border-radius:6px; border:1px solid {FIRE};
+  font-family:{HEAD_FONT}; letter-spacing:.06em; transition:all .15s ease; }}
+.stButton > button:hover, .stFormSubmitButton > button:hover {{ background:{FIRE}; color:#160b04;
+  border-color:{FIRE}; box-shadow:0 0 16px rgba(255,122,26,.5); }}
+[data-testid="stDataFrame"], [data-testid="stExpander"] {{ border-radius:8px; overflow:hidden; }}
+[data-testid="stForm"] {{ background:rgba(16,13,11,.85); border-color:rgba(255,122,26,.25); }}
+.legend {{ display:flex; gap:18px; flex-wrap:wrap; font-size:.85rem; color:#d8c0ae; margin:4px 0 8px; }}
 .legend span::before {{ content:""; display:inline-block; width:10px; height:10px; border-radius:50%;
-  margin-right:6px; background: var(--c); }}
+  margin-right:6px; background:var(--c); }}
 </style>
 """
+
+FLAME_DEFS = (f'<defs><linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">'
+              f'<stop offset="0" stop-color="{EMBER}"/><stop offset=".5" stop-color="{FIRE}"/>'
+              f'<stop offset="1" stop-color="{GLOW}"/></linearGradient></defs>')
 
 
 def apply() -> None:
@@ -130,36 +228,56 @@ def apply() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
 
 
+# ----------------------------------------------------------------------
+# page parts
+# ----------------------------------------------------------------------
+
 def hero() -> None:
-    """Login page header: animated flame, gradient title, a few facts, rising embers."""
-    embers = "".join(
-        f'<i style="left:{(k * 37) % 100}%; animation-duration:{6 + (k * 7) % 6}s; animation-delay:{(k * 1.3) % 6:.1f}s"></i>'
-        for k in range(18))
+    """Login scene: night sky, burning pine forest, smoke and embers."""
+    land = (f'<svg class="land" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice">{FLAME_DEFS}'
+            f'{forest(1600, 300, 90, 170, 46, 1, "#2a1810", ground=0)}'
+            f'{flames(1600, 262, 26, 2, (0.9, 1.9))}'
+            f'{forest(1600, 300, 60, 120, 38, 3, "#0d0907", ground=40)}'
+            f'{flames(1600, 300, 18, 4, (0.6, 1.1))}</svg>')
     st.markdown(f"""
-<div class="embers">{embers}</div>
-<div class="hero">
-  {flame(96)}
-  <h1>Wildfire Intelligence</h1>
-  <p>Spatial analytics on NASA FIRMS satellite fire detections for Türkiye · Squad 08</p>
-  <div class="chips">
-    <span class="chip">🛰️ VIIRS / Suomi NPP</span>
-    <span class="chip">🔥 10,999 real detections</span>
-    <span class="chip">🗺️ SQL Server geography</span>
-    <span class="chip">🔒 role-based access</span>
+<div class="scene">
+  <div class="smoke">{_smoke_spans(9, 5)}</div>
+  {land}
+  <div class="embers">{_ember_spans(40, 6)}</div>
+  <div class="title">
+    <div class="kicker">SQUAD 08 · DATABASE SYSTEMS I</div>
+    <h1>Wildfire Intelligence</h1>
+    <p>Spatial analytics on NASA FIRMS satellite fire detections for Türkiye</p>
   </div>
+</div>
+<div class="facts">
+  <div><b>10,999</b><span>real detections</span></div>
+  <div><b>VIIRS 375 m</b><span>Suomi NPP satellite</span></div>
+  <div><b>geography</b><span>SQL Server spatial</span></div>
+  <div><b>3 roles</b><span>admin · analyst · viewer</span></div>
 </div>""", unsafe_allow_html=True)
 
 
 def sidebar_header(full_name: str, role: str) -> None:
+    mark = (f'<svg width="40" height="44" viewBox="0 0 40 44">{FLAME_DEFS}'
+            f'<polygon fill="#4d6b52" points="{_pine(20, 44, 42)}"/>'
+            f'<g transform="translate(27,44) scale(.42)"><path class="fl" d="{FLAME_PATH}"/></g></svg>')
     st.markdown(f"""
-<div class="brand">{flame(38)}<div><b>Wildfire<br>Intelligence</b><br><small>Squad 08 · SQL Server</small></div></div>
-<div class="usercard"><div class="name">{html.escape(full_name)}</div>
-<span class="role {html.escape(role)}">{html.escape(role)}</span></div>""", unsafe_allow_html=True)
+<div class="brand">{mark}<div><div class="t">Wildfire<br>Intelligence</div><div class="s">Squad 08 · SQL Server</div></div></div>
+<div class="op"><div class="k">Signed in</div><div class="n">{html.escape(full_name)}</div>
+<span class="tag {html.escape(role)}">{html.escape(role)}</span></div>""", unsafe_allow_html=True)
 
 
-def banner(icon: str, title: str, caption: str) -> None:
-    st.markdown(f"""<div class="banner"><div class="icon">{icon}</div>
-<div><h1>{html.escape(title)}</h1><p>{html.escape(caption)}</p></div></div>""", unsafe_allow_html=True)
+def banner(page: str, caption: str) -> None:
+    """Page header: tree line along the bottom with small flames and embers."""
+    number, title = page.split(". ", 1)
+    land = (f'<svg class="land" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice">{FLAME_DEFS}'
+            f'{forest(1200, 150, 20, 38, 16, 11 + int(number), "#2a1910")}'
+            f'{flames(1200, 144, 18, 20 + int(number), (0.25, 0.5))}'
+            f'{forest(1200, 150, 12, 26, 13, 30 + int(number), "#0c0907", ground=6)}</svg>')
+    st.markdown(f"""<div class="banner">{land}<div class="embers">{_ember_spans(14, int(number))}</div>
+<div class="txt"><div class="kicker">MODULE {int(number):02d} / 07</div><h1>{html.escape(title)}</h1>
+<p>{html.escape(caption)}</p></div></div>""", unsafe_allow_html=True)
 
 
 def kpis(cards: list[tuple[str, str, str, str, str]]) -> None:
