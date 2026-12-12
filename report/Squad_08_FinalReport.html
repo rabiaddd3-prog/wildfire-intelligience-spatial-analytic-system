@@ -620,16 +620,18 @@ Lab 3, so the following constructs were translated. No business rule was weakene
 <li><strong><code>case_notes</code> stays append-only</strong>, as BR-14 requires. Update and delete triggers raise an error.</li>
 </ul>
 <h1>3. Final physical Crow's Foot ERD</h1>
-<p>The diagram below is <strong>generated from the live database catalog</strong> (<code>sys.tables</code>, <code>sys.columns</code>,
-<code>sys.indexes</code>, <code>sys.foreign_keys</code>) by <code>scripts/export_erd.py</code>, so it matches the running
-<code>wildfire_db</code> exactly. It keeps the eight entities, keys and relationships of the Lab 2 ERD.
-The only structural addition is the column <code>fire_detections.detection_type</code>; all other
-differences are SQL Server data types (section 2, part C).</p>
-<figure class="erd"><img src="../docs/erd/wildfire_db_erd.png"><figcaption>Figure 1 — Physical ERD of
-<code>wildfire_db</code> (Crow's Foot). PK primary key · FK foreign key (ON DELETE NO ACTION) · UK unique ·
-UQ1 composite unique (<code>batch_id</code>, <code>source_row_hash</code>) · "NULL" marks the only nullable
-columns · "filtered unique": unique index on <code>file_sha256</code> WHERE status IN
-('PENDING','VALIDATING','COMPLETED').</figcaption></figure>
+<p>The team drew the final ERD below in <strong>Lucidchart</strong>, starting from the Lab 2 ERD. It keeps the
+eight entities, keys and relationships of Lab 2. The only structural addition is the column
+<code>fire_detections.detection_type</code>; all other differences are SQL Server data types (section 2,
+part C). We checked the diagram against the live database catalog (<code>sys.tables</code>,
+<code>sys.columns</code>, <code>sys.indexes</code>, <code>sys.foreign_keys</code>, listed by <code>scripts/export_erd.py</code>): it has the
+same 8 tables, columns, data types and 12 foreign keys as the running <code>wildfire_db</code>. Entity names
+are written in PascalCase in the diagram (<code>AnalysisRuns</code>); the tables are <code>analysis_runs</code> etc.</p>
+<figure class="erd"><img src="../docs/erd/wildfire_db_erd_lucidchart.png"><figcaption>Figure 1 — Physical ERD of
+<code>wildfire_db</code> (Crow's Foot, Lucidchart). PK primary key · FK foreign key (ON DELETE NO ACTION) ·
+UQ unique · UQ* composite unique (<code>batch_id</code>, <code>source_row_hash</code>) · NULL marks the only
+nullable columns. The UQ on <code>file_sha256</code> is a <b>filtered</b> unique index (WHERE status IN
+('PENDING','VALIDATING','COMPLETED')).</figcaption></figure>
 
 <p><strong>Cardinalities.</strong> One satellite has zero or many batches; one batch has zero or many detections;
 one user uploads batches, draws areas, requests analyses, opens, holds and annotates cases.

@@ -75,17 +75,19 @@ counterpart, used throughout this report:
 
 # 3. Final physical Crow's Foot ERD
 
-The diagram below is **generated from the live database catalog** (`sys.tables`, `sys.columns`,
-`sys.indexes`, `sys.foreign_keys`) by `scripts/export_erd.py`, so it matches the running
-`wildfire_db` exactly. It keeps the eight entities, keys and relationships of the Lab 2 ERD.
-The only structural addition is the column `fire_detections.detection_type`; all other
-differences are SQL Server data types (section 2, part C).
+The team drew the final ERD below in **Lucidchart**, starting from the Lab 2 ERD. It keeps the
+eight entities, keys and relationships of Lab 2. The only structural addition is the column
+`fire_detections.detection_type`; all other differences are SQL Server data types (section 2,
+part C). We checked the diagram against the live database catalog (`sys.tables`,
+`sys.columns`, `sys.indexes`, `sys.foreign_keys`, listed by `scripts/export_erd.py`): it has the
+same 8 tables, columns, data types and 12 foreign keys as the running `wildfire_db`. Entity names
+are written in PascalCase in the diagram (`AnalysisRuns`); the tables are `analysis_runs` etc.
 
-<figure class="erd"><img src="../docs/erd/wildfire_db_erd.png"><figcaption>Figure 1 — Physical ERD of
-<code>wildfire_db</code> (Crow's Foot). PK primary key · FK foreign key (ON DELETE NO ACTION) · UK unique ·
-UQ1 composite unique (<code>batch_id</code>, <code>source_row_hash</code>) · "NULL" marks the only nullable
-columns · "filtered unique": unique index on <code>file_sha256</code> WHERE status IN
-('PENDING','VALIDATING','COMPLETED').</figcaption></figure>
+<figure class="erd"><img src="../docs/erd/wildfire_db_erd_lucidchart.png"><figcaption>Figure 1 — Physical ERD of
+<code>wildfire_db</code> (Crow's Foot, Lucidchart). PK primary key · FK foreign key (ON DELETE NO ACTION) ·
+UQ unique · UQ* composite unique (<code>batch_id</code>, <code>source_row_hash</code>) · NULL marks the only
+nullable columns. The UQ on <code>file_sha256</code> is a <b>filtered</b> unique index (WHERE status IN
+('PENDING','VALIDATING','COMPLETED')).</figcaption></figure>
 
 **Cardinalities.** One satellite has zero or many batches; one batch has zero or many detections;
 one user uploads batches, draws areas, requests analyses, opens, holds and annotates cases.
