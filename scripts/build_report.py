@@ -1,4 +1,4 @@
-"""Build report/Squad_08_FinalReport.pdf from report/report.md.
+"""Build report/Squad_08_DetailedReport.pdf (the longer study version) from report/report.md.
 
     python scripts/build_report.py
 
@@ -182,7 +182,7 @@ def main() -> None:
     body = body.replace("<h2>Sources</h2>\n<ul class=\"sources\">", "<h4>Sources</h4>\n<ul class=\"sources\">")
     page = (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Squad 08 Final Report</title>"
             f"<style>{CSS}</style></head><body>{body}</body></html>")
-    html_path = REPORT / "Squad_08_FinalReport.html"
+    html_path = REPORT / "Squad_08_DetailedReport.html"
     html_path.write_text(page, encoding="utf-8")
 
     raw = REPORT / "_raw.pdf"
@@ -201,7 +201,7 @@ def main() -> None:
         pg.insert_text((r.x0 + 48, r.y1 - 28), "Squad 08 — Wildfire Intelligence & Spatial Analytics System",
                        fontsize=8, color=(0.4, 0.4, 0.4))
         pg.insert_text((r.x1 - 100, r.y1 - 28), f"Page {i} of {n}", fontsize=8, color=(0.4, 0.4, 0.4))
-    out = REPORT / "Squad_08_FinalReport.pdf"
+    out = REPORT / "Squad_08_DetailedReport.pdf"
     doc.save(out)
     doc.close()
     raw.unlink()

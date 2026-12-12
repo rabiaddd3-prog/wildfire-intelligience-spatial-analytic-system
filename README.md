@@ -27,7 +27,7 @@ triggers and stored procedures.
 | `data/batches/` | FIRMS batch files (monthly) and `manifest.json` with SHA-256 hashes |
 | `scripts/` | `prepare_firms.py` (split the FIRMS archive into monthly files), `build_seed.py` (generate the seed), `export_erd.py` (ERD image), `build_report.py` (final report PDF), `build_map_art.py` (login-page map data) |
 | `docs/` | Changelog, normalization proofs, traceability matrix, differentiation report, ERD, app screenshots |
-| `report/` | Final report: `Squad_08_FinalReport.pdf`, its source `report.md` and the evidence it quotes (`report_data.json`) |
+| `report/` | Final report `Squad_08_FinalReport.pdf` (submitted; built by `scripts/build_final_report.py`, editable copy `.docx`), the longer `Squad_08_DetailedReport.pdf` (from `report.md`) and the evidence both quote (`report_data.json`) |
 
 ## Setup (Windows, SQL Server)
 
