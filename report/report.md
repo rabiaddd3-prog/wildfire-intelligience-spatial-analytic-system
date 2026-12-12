@@ -9,10 +9,10 @@
 
 | Member | Lab 3 role |
 |---|---|
-| Rabia DEMİR | Business Owner (BO) |
+| Esra POLAT | Business Owner (BO) |
 | Bade KAYA | Database Designer (DD) |
-| Esra POLAT | AI Developer (AID) |
-| Kübra Nur TÜRDÜ | Client &amp; Endpoint Developer (CED) |
+| Rabia DEMİR | Client &amp; Endpoint Developer (CED) |
+| Kübra Nur TÜRDÜ | AI Developer (AID) |
 
 <p class="meta">Instructor: Prof. Mohammed Mohammed KHALIL · Lab supervisor: Res. Asst. Seyda YONCACI<br>
 Submission: 14 December 2026 · Live defense: 14 December 2026</p>
@@ -373,19 +373,19 @@ strength of the design. Individual views follow in section 13.
 role's perspective: one AI point they agree with, one they disagree with and why, and what they
 would change. These paragraphs are intentionally left for the members to write.</div>
 
-**Rabia DEMİR — Business Owner (BO), business and traceability perspective**
+**Esra POLAT — Business Owner (BO), business and traceability perspective**
 
-<p class="todo-para">[Reflection to be written by Rabia DEMİR.]</p>
+<p class="todo-para">[Reflection to be written by Esra POLAT.]</p>
 
 **Bade KAYA — Database Designer (DD), schema perspective**
 
 <p class="todo-para">[Reflection to be written by Bade KAYA.]</p>
 
-**Esra POLAT — AI Developer (AID), analytics perspective**
+**Rabia DEMİR — Client &amp; Endpoint Developer (CED), UX perspective**
 
-<p class="todo-para">[Reflection to be written by Esra POLAT.]</p>
+<p class="todo-para">[Reflection to be written by Rabia DEMİR.]</p>
 
-**Kübra Nur TÜRDÜ — Client &amp; Endpoint Developer (CED), UX perspective**
+**Kübra Nur TÜRDÜ — AI Developer (AID), analytics perspective**
 
 <p class="todo-para">[Reflection to be written by Kübra Nur TÜRDÜ.]</p>
 

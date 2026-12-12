@@ -126,7 +126,7 @@ is a satellite observation of a heat source. It is **not** proof of a confirmed 
 
 | Member | Role |
 |---|---|
-| Rabia DEMİR | Business Owner (BO) |
+| Esra POLAT | Business Owner (BO) |
 | Bade KAYA | Database Designer (DD) |
-| Esra POLAT | AI Developer (AID) |
-| Kübra Nur TÜRDÜ | Client & Endpoint Developer (CED) |
+| Rabia DEMİR | Client & Endpoint Developer (CED) |
+| Kübra Nur TÜRDÜ | AI Developer (AID) |
